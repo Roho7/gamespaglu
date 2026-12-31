@@ -16,6 +16,7 @@ import {
   removePlayer,
   scoreGame,
   voteOutstanding,
+  whisper,
   winner,
   type MafiaState,
 } from "./engine";
@@ -117,6 +118,7 @@ describe("night", () => {
         kill: "v1",
         save: "v2",
         died: "v1",
+        whisper: null,
         suspicions: [
           { voterId: "v0", targetId: "v1" },
           { voterId: "v1", targetId: "m1" },
@@ -365,5 +367,33 @@ describe("purity", () => {
     expect(s).toMatchObject({ phase: "over", outcome: "town", night: 2 });
     expect(s.fates).toEqual({ v1: "killed", m1: "voted", v0: "killed", m2: "voted" });
     expect(s.records.map((r) => r.kind)).toEqual(["night", "vote", "night", "vote"]);
+  });
+});
+
+describe("ghosts", () => {
+  const haunted = () => skipDay(night(game(SEVEN), { m1: "v0", m2: "v0", doc: "doc", v0: "m1", v1: "m1", v2: "m1", v3: "m1" }));
+
+  test("whisper a name the town hears in the morning", () => {
+    const s = endNight(whisper(haunted(), "v0", "m1"), true);
+    expect(s.records.at(-1)).toMatchObject({ kind: "night", whisper: "m1" });
+  });
+
+  test("keep pointing until they change their mind", () => {
+    const first = endNight(whisper(haunted(), "v0", "m1"), true);
+    expect(endNight(skipDay(first), true).records.at(-1)).toMatchObject({ whisper: "m1" });
+  });
+
+  test("say nothing when they are split, or when the name died that night", () => {
+    const twoDead = skipDay(night(haunted(), { m1: "v1", m2: "v1", doc: "m1", v1: "m1", v2: "m1", v3: "m1" }));
+    const split = whisper(whisper(twoDead, "v0", "m1"), "v1", "doc");
+    expect(endNight(split, true).records.at(-1)).toMatchObject({ whisper: null });
+    const doomed = night(whisper(twoDead, "v0", "v2"), { m1: "v2", m2: "v2", doc: "doc", v2: "m1", v3: "m1" });
+    expect(doomed.records.at(-1)).toMatchObject({ died: "v2", whisper: null });
+  });
+
+  test("never hold up the night, and the living cannot use it", () => {
+    expect(nightOutstanding(haunted())).not.toContain("v0");
+    expectRefusal("NOT_PLAYING", () => whisper(haunted(), "v1", "m1"));
+    expectRefusal("BAD_TARGET", () => whisper(haunted(), "v0", "v0"));
   });
 });

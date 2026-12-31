@@ -205,7 +205,7 @@ describe("Mafia through the room", () => {
     await rooms.act(code, v1, { type: "night:pick", targetId: mafia });
     await rooms.act(code, v3, { type: "night:pick", targetId: mafia });
     let room = await rooms.act(code, v2, { type: "night:pick", targetId: mafia });
-    expect(viewOf<"mafia">(room, host).round?.news).toEqual({ night: 1, died: v1 });
+    expect(viewOf<"mafia">(room, host).round?.news).toEqual({ night: 1, died: v1, whisper: null });
 
     await rooms.act(code, doctor, { type: "vote:call" });
     for (const voter of [doctor, v2, v3]) {

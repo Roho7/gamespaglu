@@ -36,7 +36,9 @@ export type ShAction =
   | { type: "investigate"; targetId: PlayerId }
   | { type: "special-election"; targetId: PlayerId }
   | { type: "peek:done" }
-  | { type: "execute"; targetId: PlayerId };
+  | { type: "execute"; targetId: PlayerId }
+  /** Host only. Plays the turn of whoever the table is waiting on, if their phone is away. */
+  | { type: "cover" };
 
 export type ShRoleMix = { liberal: number; fascist: number; hitler: 1 };
 
@@ -82,10 +84,25 @@ export type ShVoteResult = {
   passed: boolean;
 };
 
+/** One government, from the vote to whatever it enacted. The table argues over this list. */
+export type ShTerm = ShVoteResult & {
+  policy: Policy | null;
+  /** The policy a third failed election forced through. */
+  chaos: Policy | null;
+  vetoed: boolean;
+  /** What the President drew and what the Chancellor was handed. Null until the game is over. */
+  drawn: Policy[] | null;
+  handed: Policy[] | null;
+};
+
 export type ShNews =
   | { kind: "dealt" }
   | { kind: "vote"; passed: boolean }
-  | { kind: "enacted"; policy: Policy; chaos: boolean }
+  | { kind: "enacted"; policy: Policy; chaos: boolean; covered: boolean }
+  /** The deck picked for a President whose phone was away. */
+  | { kind: "covered"; targetId: PlayerId }
+  /** A President whose phone was away lost the nomination or the power. */
+  | { kind: "passed-over"; targetId: PlayerId }
   | { kind: "vetoed"; chaos: Policy | null }
   | { kind: "veto-refused" }
   | { kind: "investigated"; targetId: PlayerId }
@@ -110,6 +127,7 @@ export type ShPublicRound = {
   vetoUnlocked: boolean;
   vetoAsked: boolean;
   lastVote: ShVoteResult | null;
+  terms: ShTerm[];
   news: ShNews;
   outcome: ShOutcome | null;
 };

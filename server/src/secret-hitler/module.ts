@@ -30,6 +30,7 @@ function parseAction(raw: unknown): ShAction {
       return { type, index: index(raw) };
     case "veto":
     case "peek:done":
+    case "cover":
       return { type };
     default:
       return reject("BAD_ACTION", "Secret Hitler has no such move.");
@@ -46,7 +47,7 @@ export const secretHitlerModule: GameModule<"secret-hitler", ShState> = {
   parseSettings: () => DEFAULT_SH_SETTINGS,
   parseAction,
   deal: (seats, _settings, _previous, rng) => dealSh(seats, rng),
-  act: (state, playerId, action, { rng }) => reduce(state, playerId, action, rng),
+  act: (state, playerId, action, ctx) => reduce(state, playerId, action, ctx.rng, ctx),
   settingsChanged: (state) => state,
   removePlayer: abortSh,
   abort: abortSh,

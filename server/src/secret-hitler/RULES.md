@@ -127,6 +127,8 @@ Each power is used once, by the sitting President, and play waits until it is us
 
 ## App rules (not in the rulebook)
 
-- **Reconnecting.** A seat belongs to the device. Reloading or reopening the page puts the player back in their seat with their role and any cards in hand. A dropped connection never costs a seat, and the game waits.
+- **Reconnecting.** A seat belongs to the device. Reloading or reopening the page puts the player back in their seat with their role and any cards in hand. A dropped connection never costs a seat.
+- **Covering a sleeping phone.** When the game is waiting on a phone that has dropped off, the host can carry on without it. A missing ballot counts as Nein. A President or Chancellor's tiles are picked at random, and every phone says so. An unanswered veto request is refused. A nomination or a power is lost, and the presidency passes on. If the host's own phone is the one asleep, the first connected seat can do it instead.
+- **Government history.** Every phone keeps the list of past governments with their ballots and the policy enacted. What was drawn and passed on is added only after the game ends.
 - **Leaving mid-game.** A player who leaves, or whom the host removes, ends the game with no winner, and every role is shown. Secret Hitler's balance depends on every role staying at the table, so the app doesn't guess how to carry on without one. The host can then deal a new game for whoever is left.
 - **Calling it off.** The host can end a running game with no winner.

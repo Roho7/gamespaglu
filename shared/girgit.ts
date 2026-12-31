@@ -37,6 +37,8 @@ export type GirgitOutcome =
   | "girgit-escaped"
   | "girgit-guessed"
   | "girgit-caught"
+  /** The Girgit left the room mid-round. */
+  | "girgit-fled"
   | "aborted";
 
 export type GirgitSettings = { clueSeconds: ClueSeconds; packs: PackId[] };
@@ -51,14 +53,23 @@ export type GirgitAction =
   | { type: "vote:call" }
   | { type: "vote:cast"; targetId: PlayerId }
   | { type: "vote:stay" }
-  | { type: "escape:guess"; cellIndex: number };
+  /** Host only. Whoever has not locked in loses their ballot. */
+  | { type: "vote:close" }
+  | { type: "escape:guess"; cellIndex: number }
+  /** Host only, and only while the Girgit's phone is away. The guess counts as a miss. */
+  | { type: "escape:forfeit" };
 
 export type GirgitPublicRound = {
   roundNo: number;
+  /** Who this round was dealt to. Someone who joined since waits for the next one. */
+  roster: { id: PlayerId; name: string }[];
   theme: string;
   cells: string[];
   cluesIn: number;
   cluesTotal: number;
+  /** Who has written, while the clues are still face down. */
+  cluedBy: PlayerId[];
+  /** Empty until the clue phase closes, so nobody can write last with everyone else's in view. */
   clues: { playerId: PlayerId; word: string }[];
   votedBy: PlayerId[];
   voteCounts: Record<PlayerId, number>;

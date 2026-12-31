@@ -11,15 +11,16 @@ const contested = (state: RoundState): Record<PlayerId, number> =>
 /** Everything the room may see. The secret and the Girgit appear only at the reveal. */
 export function publicRound(state: RoundState, roundNo: number): GirgitPublicRound {
   const revealed = state.phase === "reveal";
+  const cluedBy = state.players.filter((p) => state.clues[p]);
   return {
     roundNo,
+    roster: state.players.map((id) => ({ id, name: state.names?.[id] ?? "Someone" })),
     theme: state.theme,
     cells: state.cells,
     cluesIn: Object.keys(state.clues).length,
     cluesTotal: state.players.length,
-    clues: state.players
-      .filter((p) => state.clues[p])
-      .map((p) => ({ playerId: p, word: state.clues[p] })),
+    cluedBy,
+    clues: state.phase === "clues" ? [] : cluedBy.map((p) => ({ playerId: p, word: state.clues[p] })),
     votedBy: state.voteOpen ? state.players.filter((p) => !state.pending.includes(p)) : state.players,
     voteCounts: state.voteOpen ? contested(state) : tally(state),
     deadlineAt: state.deadlineAt,

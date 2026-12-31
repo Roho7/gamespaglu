@@ -129,6 +129,27 @@ describe("what reaches each phone", () => {
     }
   });
 
+  test("the paper trail says what was drawn and handed over only once the game is over", async () => {
+    const all = await playAndCapture();
+    const trail = (over: boolean) => all.filter((v) => (v.round!.phase === "over") === over).flatMap((v) => v.round!.terms);
+    const live = trail(false);
+    expect(live.some((t) => t.policy)).toBe(true);
+    expect(live.every((t) => t.drawn === null && t.handed === null)).toBe(true);
+    for (let i = 0; i < 200 && state().phase !== "over"; i++) {
+      const s = state();
+      if (s.phase === "nominate") await act(s.president, { type: "nominate", targetId: eligibleChancellors(s)[0] });
+      else if (s.phase === "vote") await act(s.players.find((p) => !s.dead.includes(p) && !(p in s.votes))!, { type: "vote", ja: false });
+      else {
+        await rooms.setConnected(code, s.president, false);
+        await act(payload(s.president).hostId, { type: "cover" });
+        await rooms.setConnected(code, s.president, true);
+      }
+    }
+    expect(state().phase).toBe("over");
+    const enacted = payload(ids[0]).round!.terms.filter((t) => t.policy);
+    expect(enacted.every((t) => t.drawn?.length === 3 && t.handed?.length === 2)).toBe(true);
+  });
+
   test("a vote stays sealed: mid-vote, each phone sees only its own ballot and the last result", async () => {
     const { moments } = await playAndCapture();
     expect(moments.length).toBeGreaterThan(1);

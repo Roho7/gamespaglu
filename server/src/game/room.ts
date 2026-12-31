@@ -41,9 +41,19 @@ const seated = (room: RoomRecord, playerId: PlayerId): PlayerRecord =>
   room.players.find((p) => p.id === playerId) ??
   reject("NOT_IN_ROOM", "You do not have a seat in that room.");
 
+/**
+ * Who holds the host's powers right now. A host whose phone is locked lends them to the first
+ * connected seat, so the table never waits on a pocket, and has them back on reconnecting.
+ */
+export function actingHost(room: RoomRecord): PlayerId | null {
+  const host = room.players.find((p) => p.id === room.hostId);
+  if (host?.connected) return host.id;
+  return firstConnected(room.players)?.id ?? room.hostId;
+}
+
 function requireHost(room: RoomRecord, playerId: PlayerId) {
   seated(room, playerId);
-  if (room.hostId !== playerId) reject("NOT_HOST", "Only the host can do that.");
+  if (actingHost(room) !== playerId) reject("NOT_HOST", "Only the host can do that.");
 }
 
 const liveRound = (room: RoomRecord, mod: AnyGameModule) =>
@@ -137,12 +147,13 @@ function advance(room: RoomRecord, mod: AnyGameModule, next: unknown): RoomRecor
   };
 }
 
+const bySeat = (players: PlayerRecord[]) => [...players].sort((a, b) => a.seat - b.seat);
+
+const firstConnected = (players: PlayerRecord[]) => bySeat(players).find((p) => p.connected);
+
 function nextHost(players: PlayerRecord[], current: PlayerId | null): PlayerId | null {
   if (current && players.some((p) => p.id === current)) return current;
-  const ranked = [...players].sort(
-    (a, b) => Number(b.connected) - Number(a.connected) || a.seat - b.seat,
-  );
-  return ranked[0]?.id ?? null;
+  return (firstConnected(players) ?? bySeat(players)[0])?.id ?? null;
 }
 
 /** Mid-round, the game decides what a departure means. An emptied room is dropped. */
@@ -156,7 +167,7 @@ export function unseat(
   const round = liveRound(room, mod);
   const left =
     round && mod.includes(round.state, playerId)
-      ? advance(room, mod, mod.removePlayer(round.state, playerId))
+      ? advance(room, mod, mod.removePlayer(round.state, playerId, now))
       : room;
   const players = left.players.filter((p) => p.id !== playerId);
   if (players.length === 0) return null;
@@ -236,7 +247,12 @@ export function play(
   seated(room, playerId);
   const round = room.round ?? reject("WRONG_PHASE", "No round is running.");
   const action = mod.parseAction(raw);
-  const next = mod.act(round.state, playerId, action, { isHost: room.hostId === playerId, rng, now });
+  const next = mod.act(round.state, playerId, action, {
+    isHost: actingHost(room) === playerId,
+    isAway: (id) => !room.players.find((p) => p.id === id)?.connected,
+    rng,
+    now,
+  });
   return touched(advance(room, mod, next), now);
 }
 
@@ -271,6 +287,7 @@ export function dueAt(room: RoomRecord, mod: AnyGameModule): number | null {
 /** One recipient's view. Only `you` and the private half of the round differ between players. */
 export function viewFor(room: RoomRecord, mod: AnyGameModule, you: PlayerId): RoomState {
   const round = room.round;
+  const hostId = actingHost(room);
   const inRound = round !== null && mod.includes(round.state, you);
   return {
     game: room.game,
@@ -284,10 +301,10 @@ export function viewFor(room: RoomRecord, mod: AnyGameModule, you: PlayerId): Ro
         name: p.name,
         seat: p.seat,
         connected: p.connected,
-        isHost: p.id === room.hostId,
+        isHost: p.id === hostId,
         score: p.score,
       })),
-    hostId: room.hostId ?? "",
+    hostId: hostId ?? "",
     you,
     minPlayers: mod.minPlayers,
     maxPlayers: mod.maxPlayers,

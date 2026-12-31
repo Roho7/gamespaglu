@@ -18,6 +18,7 @@ import {
   pickAtNight,
   removePlayer,
   scoreGame,
+  whisper,
   type MafiaState,
 } from "./engine";
 import { publicRound, yourRound } from "./views";
@@ -29,6 +30,7 @@ function parseAction(raw: unknown): MafiaAction {
   switch (type) {
     case "night:pick":
     case "vote:cast":
+    case "ghost:whisper":
       return { type, targetId: target(raw) };
     case "night:end":
     case "vote:call":
@@ -63,6 +65,8 @@ export const mafiaModule: GameModule<"mafia", MafiaState> = {
         return closeVote(state, isHost);
       case "night:fall":
         return fallNight(state, playerId);
+      case "ghost:whisper":
+        return whisper(state, playerId, action.targetId);
     }
   },
   settingsChanged: (state) => state,

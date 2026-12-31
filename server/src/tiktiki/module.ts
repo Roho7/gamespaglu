@@ -18,6 +18,7 @@ import {
   closeTrial,
   dealTiktiki,
   expireClock,
+  forfeitGuess,
   guessPlace,
   removePlayer,
   scoreRound,
@@ -35,13 +36,15 @@ function parseSettings(raw: unknown, current: TiktikiSettings): TiktikiSettings 
 }
 
 function parseAction(raw: unknown): TiktikiAction {
-  switch (field(raw, "type")) {
+  const type = field(raw, "type");
+  switch (type) {
     case "accuse":
       return { type: "accuse", targetId: String(field(raw, "targetId") ?? "") };
     case "verdict":
       return { type: "verdict", guilty: field(raw, "guilty") === true };
     case "verdict:close":
-      return { type: "verdict:close" };
+    case "guess:forfeit":
+      return { type };
     case "guess": {
       const placeId = field(raw, "placeId");
       return isPlaceId(placeId) ? { type: "guess", placeId } : reject("BAD_TARGET", "That place isn't on the table.");
@@ -60,7 +63,7 @@ export const tiktikiModule: GameModule<"tiktiki", TiktikiState> = {
   parseSettings,
   parseAction,
   deal: (seats, settings, previous, rng, now) => dealTiktiki(seats, settings.roundMinutes, previous, rng, now()),
-  act(state, playerId, action, { isHost, now }) {
+  act(state, playerId, action, { isHost, isAway, now }) {
     switch (action.type) {
       case "accuse":
         return accuse(state, playerId, action.targetId, now());
@@ -70,10 +73,12 @@ export const tiktikiModule: GameModule<"tiktiki", TiktikiState> = {
         return closeTrial(state, isHost, now());
       case "guess":
         return guessPlace(state, playerId, action.placeId);
+      case "guess:forfeit":
+        return forfeitGuess(state, isHost, isAway(state.tiktikiId));
     }
   },
   settingsChanged: (state) => state,
-  removePlayer,
+  removePlayer: (state, playerId, now) => removePlayer(state, playerId, now()),
   abort: abortRound,
   deadline: (state) => (state.phase === "questioning" ? state.deadlineAt : null),
   expire: expireClock,

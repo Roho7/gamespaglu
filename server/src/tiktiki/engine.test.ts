@@ -136,17 +136,54 @@ describe("exits", () => {
   test("keep the round going and drop the leaver's vote", () => {
     let s = accuse(fresh(), "a", "b", T0);
     s = castVerdict(s, "c", true, T0);
-    s = removePlayer(s, "c");
+    s = removePlayer(s, "c", T0);
     expect(s.phase).toBe("accusation");
     expect(s.trial?.votes).not.toHaveProperty("c");
     s = castVerdict(castVerdict(s, "spy", true, T0), "d", true, T0);
     expect(s).toMatchObject({ phase: "guess", ending: "framed" });
   });
 
-  test("a Tiktiki who has left forfeits the guess", () => {
-    const s = expireClock(removePlayer(fresh(), "spy"));
-    expect(s).toMatchObject({ phase: "over", outcome: "clock", guessId: null });
-    expect(scoreRound(s).spy).toBe(2);
+  test("the round ends when the Tiktiki leaves, and the table scores", () => {
+    const s = removePlayer(fresh(), "spy", T0);
+    expect(s).toMatchObject({ phase: "over", outcome: "fled", guessId: null });
+    expect(scoreRound(s)).toEqual({ spy: 0, a: 1, b: 1, c: 1, d: 1 });
+  });
+
+  test("the last vote a trial was waiting on leaving settles the trial", () => {
+    let s = accuse(fresh(), "a", "spy", T0);
+    for (const p of ["b", "c"]) s = castVerdict(s, p, true, T0);
+    expect(removePlayer(s, "d", T0)).toMatchObject({ phase: "guess", ending: "caught" });
+  });
+
+  test("the accused leaving drops their trial and restarts the clock where it stopped", () => {
+    const s = removePlayer(accuse(fresh(), "a", "b", T0 + 60_000), "b", T0 + 90_000);
+    expect(s).toMatchObject({ phase: "questioning", trial: null, deadlineAt: T0 + 90_000 + 7 * 60_000 });
+  });
+
+  test("a table too small to question anyone is called off", () => {
+    const s = ["a", "b", "c"].reduce((r, p) => removePlayer(r, p, T0), fresh());
+    expect(s).toMatchObject({ phase: "over", outcome: "aborted" });
+  });
+});
+
+describe("blowing your cover", () => {
+  test("a right guess mid-round is the biggest score in the game", () => {
+    const s = guessPlace(fresh(), "spy", fresh().placeId);
+    expect(s).toMatchObject({ phase: "over", outcome: "bold" });
+    expect(scoreRound(s)).toEqual({ spy: 5, a: 0, b: 0, c: 0, d: 0 });
+  });
+
+  test("a wrong one pays the table and nobody gets an accuser's bonus", () => {
+    let s = accuse(fresh(), "a", "b", T0);
+    for (const p of ["spy", "c", "d"]) s = castVerdict(s, p, false, T0);
+    s = guessPlace(s, "spy", wrongPlace(s));
+    expect(scoreRound(s)).toEqual({ spy: 0, a: 1, b: 1, c: 1, d: 1 });
+  });
+
+  test("is only the Tiktiki's to do, and never in the middle of a trial", () => {
+    const s = fresh();
+    expectRefusal("NOT_PLAYING", () => guessPlace(s, "a", s.placeId));
+    expectRefusal("WRONG_PHASE", () => guessPlace(accuse(s, "a", "b", T0), "spy", s.placeId));
   });
 });
 
