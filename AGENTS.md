@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Games Paglu — agent working notes
 
-`gamespaglu.com`. Phone-as-aid for games played **in person**. Sibling of officepaglu.com.
+`games.officepaglu.com`. Phone-as-aid for games played **in person**. Sibling of officepaglu.com.
 Specs live in the Obsidian vault (`~/Documents/MAIN/OBSIDIAN/OB_BRAIN/Cards/`): `Games Paglu Spec.md`,
 plus one spec per game (`Girgit Spec.md`, `Wavelength Spec.md`, `Mafia Spec.md`, `Tiktiki Spec.md`), which override the parent spec.
 

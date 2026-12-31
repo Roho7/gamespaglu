@@ -79,7 +79,7 @@ async function celebrities() {
   }));
 }
 
-const USER_AGENT = "gamespaglu-data/1.0 (https://gamespaglu.com; build script)";
+const USER_AGENT = "gamespaglu-data/1.0 (https://games.officepaglu.com; build script)";
 const WIKIDATA = "https://www.wikidata.org/w/api.php";
 const WIKIPEDIA = "https://en.wikipedia.org/w/api.php";
 
