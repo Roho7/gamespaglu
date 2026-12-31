@@ -1,15 +1,15 @@
-import { fill, whimsy } from "@/lib/whimsy";
+import { beatFrom as beat, type Beat, type Pools } from "@/content/beats";
 import type { MafiaOutcome, MafiaRole } from "@shared/protocol";
-
-/** One beat of the game, as the curtain and the headline print it. */
-export type Beat = { title: string; line: string };
-
-type Pools = { titles: readonly string[]; lines: readonly string[] };
 
 const AS_A: Record<MafiaRole, string> = {
   mafia: "Mafia",
   doctor: "the Doctor",
   villager: "a humble Villager",
+};
+
+const DEALT: Pools = {
+  titles: ["Welcome to town", "New in town?", "A lovely, quiet town"],
+  lines: ["Somebody here is not who they say they are. Look at your card."],
 };
 
 const NIGHT: Pools = {
@@ -34,7 +34,7 @@ const DEATH: Pools = {
     "Goodnight, {name}",
   ],
   lines: [
-    "They were a {role}. Somebody here knows exactly why.",
+    "They were {role}. Somebody here knows exactly why.",
     "Turns out they were {role}. Pour one out.",
     "They were {role}. Look around. Who's sweating?",
     "They were {role}. The Mafia send their regards.",
@@ -109,13 +109,8 @@ const ENDINGS: Record<MafiaOutcome, Pools> = {
   },
 };
 
-const beat = (pools: Pools, seed: string, slots: Record<string, string> = {}): Beat => ({
-  title: fill(whimsy(pools.titles, `${seed}:title`), slots),
-  line: fill(whimsy(pools.lines, `${seed}:line`), slots),
-});
-
-/** Every phone passes the same seed for the same moment, so the table reads the same joke at once. */
 export const mafiaBeats = {
+  dealt: (seed: string): Beat => beat(DEALT, seed),
   night: (seed: string) => beat(NIGHT, seed),
   morning: (seed: string, died: { name: string; role: MafiaRole } | null) =>
     died ? beat(DEATH, seed, { name: died.name, role: AS_A[died.role] }) : beat(QUIET, seed),
@@ -137,6 +132,9 @@ export const ROLE_PAST: Record<MafiaRole, string> = {
   villager: "You were a Villager.",
 };
 
+/** What the ghosts sent back, read out with the morning news. */
+export const whisperLine = (name: string) => `A cold draught. The ghosts are pointing at ${name}.`;
+
 /** The one mechanical instruction on the card at night, the same for every role. */
 export const HOW_TO_PICK = "Tap a name on the board, then lock it in";
 
@@ -144,5 +142,5 @@ export const HOW_TO_PICK = "Tap a name on the board, then lock it in";
 export const ROLE_BRIEF: Record<MafiaRole, string> = {
   mafia: "You are Mafia. Pick someone to whack tonight. Your crew has to agree, or nobody gets got.",
   doctor: "You are the Doctor. Pick someone to save tonight. Yourself counts. The same face two nights running doesn't.",
-  villager: "You are a Villager. Pick who you think is a member of the Mafia.",
+  villager: "You are a Villager. Pick who you think is Mafia. It changes nothing tonight, but the replay remembers who called it.",
 };

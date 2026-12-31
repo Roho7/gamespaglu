@@ -28,7 +28,7 @@ export function MafiaRules() {
         <li>1. Everyone gets a secret role. Peek at your card, then keep a straight face.</li>
         <li>2. Night falls. Every phone says the same thing, so nobody can tell who is doing what.</li>
         <li>3. The Mafia whack someone. The Doctor plays hero. Villagers point at whoever looks shifty.</li>
-        <li>4. Morning brings the body count, and what they were.</li>
+        <li>4. Morning brings the body count, and what they were. Ghosts can&apos;t talk, but they can point at a suspect every night.</li>
         <li>5. Argue. Lie. Swear on your mother. Then vote someone out, or chicken out.</li>
         <li>6. Catch every crook and the town wins. Let them match your numbers and the Mafia own the place.</li>
       </ol>
