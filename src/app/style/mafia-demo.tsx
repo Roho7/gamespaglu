@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { PhaseCurtain } from "@/components/mafia/phase-curtain";
-import { SeatBoard, type SeatSlip } from "@/components/mafia/seat-board";
-import { YourCard } from "@/components/mafia/your-card";
+import { MafiaCard } from "@/components/mafia/mafia-card";
+import { DealScreen } from "@/components/room/deal-screen";
+import { HoldToPeek } from "@/components/room/hold-to-peek";
+import { PhaseCurtain, type CurtainBeat } from "@/components/room/phase-curtain";
+import { SeatBoard, type SeatSlip } from "@/components/room/seat-board";
 import { Button } from "@/components/ui/button";
-import { mafiaBeats, type Beat } from "@/content/mafia-copy";
+import { mafiaBeats } from "@/content/mafia-copy";
 import { paletteById } from "@/lib/palettes";
 import type { MafiaYourRound } from "@shared/protocol";
 
@@ -32,24 +34,68 @@ const BASE: MafiaYourRound = {
   pick: null,
   vote: null,
   lastSave: null,
+  whisper: null,
 };
 
-/** The card for two different roles: the same button, the same frame. */
-export function YourCardDemo({ role }: { role: "mafia" | "doctor" | "dead" }) {
+const cardFor = (role: "mafia" | "doctor" | "dead", className?: string) => {
   const your: MafiaYourRound =
     role === "mafia"
       ? { ...BASE, role, team: ["bunty"], teamPicks: [{ playerId: "bunty", targetId: "asha" }] }
       : role === "dead"
         ? { ...BASE, alive: false }
         : { ...BASE, role, lastSave: "chiku" };
-  return <YourCard your={your} nameOf={nameOf} palette={paletteById("cobalt")} night fate={role === "dead" ? "killed" : null} />;
+  return (
+    <MafiaCard
+      your={your}
+      nameOf={nameOf}
+      palette={paletteById("cobalt")}
+      night
+      fate={role === "dead" ? "killed" : null}
+      className={className}
+    />
+  );
+};
+
+/** The card for two different roles: the same button, the same frame. */
+export function YourCardDemo({ role }: { role: "mafia" | "doctor" | "dead" }) {
+  return (
+    <HoldToPeek shape="tab" label="Your card">
+      {cardFor(role)}
+    </HoldToPeek>
+  );
 }
 
-const CURTAINS: { palette: "cobalt" | "cherry"; beat: (seed: string) => Beat }[] = [
+/** The deal: one card to turn over before the game starts. */
+export function DealDemo() {
+  const [dealt, setDealt] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setDealt(true)}>Deal me in</Button>
+      {dealt ? (
+        <DealScreen name="Roho" palette={paletteById("cobalt")} onDone={() => setDealt(false)}>
+          {cardFor("mafia", "w-full")}
+        </DealScreen>
+      ) : null}
+    </>
+  );
+}
+
+const CURTAINS: { palette: "cobalt" | "cherry"; beat: (seed: string) => CurtainBeat }[] = [
   { palette: "cobalt", beat: mafiaBeats.night },
-  { palette: "cherry", beat: (seed) => mafiaBeats.morning(seed, { name: "Bunty", role: "doctor" }) },
+  { palette: "cherry", beat: (seed) => ({ ...mafiaBeats.morning(seed, { name: "Bunty", role: "doctor" }), faces: [{ name: "Bunty", stamp: "Whacked" }] }) },
   { palette: "cherry", beat: mafiaBeats.vote },
-  { palette: "cherry", beat: (seed) => mafiaBeats.verdict(seed, { name: "Asha", role: "mafia" }) },
+  {
+    palette: "cherry",
+    beat: (seed) => ({
+      ...mafiaBeats.verdict(seed, { name: "Asha", role: "mafia" }),
+      ballots: [
+        { id: "you", name: "Roho", says: "Asha", loud: true },
+        { id: "asha", name: "Asha", says: "Chiku" },
+        { id: "chiku", name: "Chiku", says: "Asha", loud: true },
+      ],
+      faces: [{ name: "Asha", stamp: "Exiled" }],
+    }),
+  },
   { palette: "cherry", beat: (seed) => mafiaBeats.over(seed, "town") },
 ];
 

@@ -235,7 +235,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "Argue. Out loud",
-        body: "This is the game, and the app deliberately does nothing during it. No timer, no chat, no prompts \u2014 just the grid and the clues sitting there while you accuse each other. A clue that is too vague is suspicious. A clue that is too precise is suspicious. So is agreeing with everyone too quickly.",
+        body: "This is the game. The phone names someone to go first, then gets out of the way: no timer and no chat, just the grid and everyone's clues sitting there while you accuse each other. A clue that is too vague is suspicious. A clue that is too precise is suspicious. So is agreeing with everyone too quickly.",
       },
       {
         title: "Call the vote",
@@ -253,7 +253,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "Someone has to leave",
-        body: "Locking your phone does not lose your seat: you show as away and the round waits. Leaving properly takes effect at the end of the round rather than mid-hand. And if somebody genuinely walks off while holding the secret, the host can abort the round from the room menu \u2014 nobody scores and you deal again.",
+        body: "Locking your phone does not lose your seat: you show as away and come straight back in. If the table is stuck waiting on a sleeping phone, the host gets a button to carry on without it. Leaving for good takes effect straight away: the round goes on without you, unless you were the Girgit, in which case it ends and everybody else scores.",
       },
       {
         title: "Four players or ten",
@@ -333,7 +333,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "A phone falls asleep",
-        body: "Locking your phone doesn\u2019t cost your seat; you just show as away. If the night is stuck waiting on someone who wandered off for snacks, the host can wake the town from the room menu and any picks not made count for nothing. The host can close a stalled vote the same way.",
+        body: "Locking your phone doesn\u2019t cost your seat; you just show as away. If the night or a vote is stuck on someone who wandered off for snacks, the host gets a button to carry on, and any picks not made count for nothing. If the host is the one asleep, the next player gets the button.",
       },
       {
         title: "Someone actually goes home",
@@ -341,7 +341,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "Being dead",
-        body: "Ghosts keep watching the board and the votes but see nothing secret, so there is nothing to give away. Ghosts also don\u2019t talk. Try it. It\u2019s harder than it sounds.",
+        body: "Ghosts can\u2019t talk, but they can point. Every night each ghost picks who they suspect, and in the morning the living hear the ghosts\u2019 favourite. Ghosts see nothing secret, so it is only ever a hunch. It\u2019s still harder to keep quiet than it sounds.",
       },
     ],
     faq: [
@@ -412,7 +412,7 @@ export const GUIDES: Guide[] = [
     variations: [
       {
         title: "A phone falls asleep",
-        body: "Locking your phone or reloading the page doesn't cost your seat. Open it again and you're back with your role and any policies in hand. The game waits for you.",
+        body: "Locking your phone or reloading the page doesn't cost your seat. Open it again and you're back with your role and any policies in hand. If the table can't wait, the host can skip a sleeping phone: a nomination passes to the next President, a missing vote counts as Nein, and policies are picked at random, which everyone gets told.",
       },
       {
         title: "Someone actually goes home",
@@ -464,7 +464,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "Ask around",
-        body: "The phone names who asks first. They ask anyone a question about the place, that player answers and asks the next question, and so on. No asking straight back. Be vague enough that the Tiktiki can't work out the place, and sharp enough that a bluffer stands out.",
+        body: "The phone names who asks first. They ask anyone a question about the place, that player answers and asks the next question, and so on. No asking straight back. Stuck? Tap for a question. Be vague enough that the Tiktiki can't work out the place, and sharp enough that a bluffer stands out.",
       },
       {
         title: "Point a finger",
@@ -472,11 +472,11 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "The Tiktiki's last guess",
-        body: "However the round ends, whether that's a conviction, the wrong person convicted or the clock running out, the Tiktiki gets one formal guess at the place from the twelve on the table.",
+        body: "However the round ends, whether that's a conviction, the wrong person convicted or the clock running out, the Tiktiki gets one formal guess at the place from the twelve on the table. A brave Tiktiki can also blow their own cover and guess mid-round, from the map button.",
       },
       {
         title: "Scores",
-        body: "Catch the Tiktiki and have them guess wrong, and everyone else scores a point, two for whoever made the accusation. Otherwise the Tiktiki scores: two if caught but they name the place, two for surviving the clock, three for getting an innocent convicted, and two more on top for naming the place.",
+        body: "Catch the Tiktiki and have them guess wrong, and everyone else scores a point, two for whoever made the accusation. Otherwise the Tiktiki scores: two if caught but they name the place, two for surviving the clock, three for getting an innocent convicted, and two more on top for naming the place. Blowing their own cover is worth five if they're right. If they're wrong, everyone else gets a point.",
       },
     ],
     variations: [
@@ -486,7 +486,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "A phone falls asleep",
-        body: "Locking your phone doesn't cost your seat. If a vote is stuck on someone who wandered off, the host can bang the gavel from the room menu, and missing votes count as not guilty.",
+        body: "Locking your phone doesn't cost your seat. If a vote or a guess is stuck on someone who wandered off, the host gets a button to carry on. Missing votes count as not guilty.",
       },
     ],
     faq: [

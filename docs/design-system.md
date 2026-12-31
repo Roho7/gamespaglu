@@ -54,6 +54,21 @@ category palette, with the band below naming the game. Simple, clean, profession
 **A component doesn't exist until it renders on `/style`.** One screenshot of that route verifies
 the system.
 
+### Room games
+
+Girgit, Mafia, Tiktiki and Secret Hitler share one stage in `src/components/room/`. Build a new room
+game from these before writing anything per game:
+
+- `RoomStage` lays out header, field, strip and band, keeps the screen awake and withdraws every
+  action when the signal drops. `useRoomStage` holds the toast, the curtain and the rematch.
+- `PhaseCurtain` announces each phase change once, from a `Beat` picked out of a pool in `src/content/`.
+- `DealScreen` shows a secret for the first time; `HoldToPeek` shows it again, only while held.
+- The band holds the one thing to do now (`BandButton`), or a `BandNote` that says who the table is waiting on.
+- `SleeperStrip` names a sleeping phone the table is stuck on, with the host's way past it.
+- `RoomMenu` confirms leaving, removing a player and calling the round off.
+
+**Nobody may be stuck.** Every phase that waits on a player needs an action that carries on without them.
+
 ### Mafia role cards and faces
 
 - Each role's card photo lives at `public/roles/{mafia,doctor,villager}.jpg`
