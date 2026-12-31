@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import type { GameId, RoomStateOf } from "../../../shared/protocol";
+import { NO_ONE, type GameId, type RoomStateOf } from "../../../shared/protocol";
 import type { Grid, RoundState } from "../girgit/engine";
 import type { MafiaState } from "../mafia/engine";
 import { holdingUp, type ShState } from "../secret-hitler/engine";
@@ -54,6 +54,31 @@ describe("a sleeping host", () => {
     await t.sleep(t.host);
     await rooms.start(t.code, t.ids[1]);
     expect(t.see(t.ids[1])).toMatchObject({ phase: "clues", roundNo: 2 });
+  });
+});
+
+describe("presence", () => {
+  test("phones that never came back after a restart are marked away", async () => {
+    const t = await dealt<MafiaState>("mafia", 5);
+    await rooms.keepConnected(t.code, new Set(t.ids.slice(1)));
+    expect(t.see(t.ids[1])).toMatchObject({ hostId: t.ids[1] });
+    expect(t.see(t.ids[1]).players.map((p) => p.connected)).toEqual([false, true, true, true, true]);
+  });
+});
+
+describe("Mafia", () => {
+  test("a ghost holding the host's powers can move the day on when every living phone is asleep", async () => {
+    const t = await dealt<MafiaState>("mafia", 7);
+    await t.act(t.host, { type: "night:end" });
+    await t.act(t.host, { type: "vote:call" });
+    const out = t.ids.find((p) => p !== t.host && t.state().roles[p] === "villager")!;
+    for (const p of t.ids) await t.act(p, { type: "vote:cast", targetId: p === out ? NO_ONE : out });
+    expect(t.state()).toMatchObject({ phase: "verdict", fates: { [out]: "voted" } });
+    for (const p of t.ids) if (p !== out) await t.sleep(p);
+    await t.act(out, { type: "night:fall" });
+    await t.act(out, { type: "night:end" });
+    await t.act(out, { type: "vote:call" });
+    expect(t.state().phase).toBe("vote");
   });
 });
 
@@ -177,6 +202,27 @@ describe("Secret Hitler", () => {
   test("nobody can be covered for while their phone is on the table", async () => {
     const t = await dealt<ShState>("secret-hitler", 5);
     await expectRefusalAsync("WRONG_PHASE", () => t.act(t.host, { type: "cover" }));
+  });
+
+  test("a latecomer standing in for the host can still cover for a sleeper", async () => {
+    const t = await dealt<ShState>("secret-hitler", 6);
+    const late = (await rooms.join(t.code, "secret-hitler", device(9), "Late")).playerId;
+    for (const p of t.ids) await t.sleep(p);
+    expect(t.see(late).hostId).toBe(late);
+    const { president } = t.state();
+    await t.act(late, { type: "cover" });
+    expect(t.state().president).not.toBe(president);
+  });
+
+  test("the paper trail remembers which hands were played blind", async () => {
+    const t = await dealt<ShState>("secret-hitler", 5);
+    const { president } = t.state();
+    const chancellor = t.see<"secret-hitler">(t.host).round!.roster.find((p) => p.id !== president)!.id;
+    await t.act(president, { type: "nominate", targetId: chancellor });
+    for (const p of t.ids) await t.act(p, { type: "vote", ja: true });
+    await t.sleep(president);
+    await t.act(t.see(chancellor).hostId, { type: "cover" });
+    expect(t.state().terms.at(-1)).toMatchObject({ covered: [president] });
   });
 
   test("a sleeping President loses the nomination without moving the election tracker", async () => {

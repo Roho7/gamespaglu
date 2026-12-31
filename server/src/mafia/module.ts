@@ -58,13 +58,13 @@ export const mafiaModule: GameModule<"mafia", MafiaState> = {
       case "night:end":
         return endNight(state, isHost);
       case "vote:call":
-        return callVote(state, playerId);
+        return callVote(state, playerId, isHost);
       case "vote:cast":
         return castVote(state, playerId, action.targetId);
       case "vote:close":
         return closeVote(state, isHost);
       case "night:fall":
-        return fallNight(state, playerId);
+        return fallNight(state, playerId, isHost);
       case "ghost:whisper":
         return whisper(state, playerId, action.targetId);
     }

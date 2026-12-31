@@ -147,6 +147,11 @@ describe("clues", () => {
     expect(validateClue(s, "iceberg")).toBe("iceberg");
   });
 
+  test("refuse any word on the grid, so a refusal never tells the Girgit which one it is", () => {
+    const s: RoundState = { ...deal(), cells: ["Titanic", "Up", ...GRID.cells.slice(2)], secretIndex: 0 };
+    expectRefusal("BAD_CLUE", () => validateClue(s, "up"));
+  });
+
   test("a short secret does not poison every clue containing its letters", () => {
     const s: RoundState = { ...deal(), cells: ["Up", ...GRID.cells.slice(1)], secretIndex: 0 };
     expect(validateClue(s, "syrup")).toBe("syrup");

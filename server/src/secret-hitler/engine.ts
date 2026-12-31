@@ -262,7 +262,7 @@ function countVotes(voted: ShState, rng: Rng): ShState {
   const passed = jas * 2 > ballots.length;
   const chancellor = voted.chancellor!;
   const lastVote: ShVoteResult = { president: voted.president, chancellor, ballots, passed };
-  const term: ShTerm = { ...lastVote, policy: null, chaos: null, vetoed: false, drawn: null, handed: null };
+  const term: ShTerm = { ...lastVote, policy: null, chaos: null, vetoed: false, covered: [], drawn: null, handed: null };
   const counted: ShState = {
     ...voted,
     lastVote,
@@ -367,7 +367,6 @@ function execute(s: ShState, by: PlayerId, target: PlayerId): ShState {
 
 const anyTile = (hand: Policy[], rng: Rng) => Math.floor(rng() * hand.length);
 
-/** Who the table is waiting on. */
 export function holdingUp(s: ShState): PlayerId[] {
   switch (s.phase) {
     case "nominate":
@@ -385,13 +384,14 @@ export function holdingUp(s: ShState): PlayerId[] {
 }
 
 /**
- * Carries on without whoever has dropped off the table. It never decides anything a player would:
- * missing ballots are Nein, tiles are picked blind, and a nomination or power is lost.
+ * Carries on without whoever has dropped off the table: missing ballots are Nein, tiles are picked
+ * blind, a veto is refused, and a nomination or power is lost.
  */
 export function cover(s: ShState, isHost: boolean, isAway: (id: PlayerId) => boolean, rng: Rng): ShState {
   if (!isHost) reject("NOT_HOST", "Only the host can do that.");
   const sleepers = holdingUp(s).filter(isAway);
   if (sleepers.length === 0) reject("WRONG_PHASE", "Nobody's asleep. Give them a minute.");
+  const blind = (by: PlayerId) => noteTerm(s, { covered: [...(s.terms?.at(-1)?.covered ?? []), by] });
   const passedOver: ShNews = { kind: "passed-over", targetId: s.president };
   switch (s.phase) {
     case "vote":
@@ -401,11 +401,11 @@ export function cover(s: ShState, isHost: boolean, isAway: (id: PlayerId) => boo
       );
     case "president":
       return {
-        ...discard(s, s.president, anyTile(s.hand, rng)),
+        ...discard(blind(s.president), s.president, anyTile(s.hand, rng)),
         news: { kind: "covered", targetId: s.president },
       };
     case "chancellor":
-      return chancellorEnacts(s, s.chancellor!, anyTile(s.hand, rng), rng, true);
+      return chancellorEnacts(blind(s.chancellor!), s.chancellor!, anyTile(s.hand, rng), rng, true);
     case "veto":
       return answerVeto(s, s.president, false, rng);
     default:
@@ -421,6 +421,7 @@ export function reduce(
   away: Pick<ActContext, "isHost" | "isAway"> = { isHost: false, isAway: () => false },
 ): ShState {
   if (s.phase === "over") reject("WRONG_PHASE", "This game is over.");
+  if (action.type === "cover") return cover(s, away.isHost, away.isAway, rng);
   if (!s.players.includes(by)) reject("NOT_PLAYING", "You're not in this game.");
   switch (action.type) {
     case "nominate":
@@ -443,8 +444,6 @@ export function reduce(
       return peekDone(s, by);
     case "execute":
       return execute(s, by, action.targetId);
-    case "cover":
-      return cover(s, away.isHost, away.isAway, rng);
   }
 }
 

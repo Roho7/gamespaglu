@@ -186,7 +186,6 @@ export function guessPlace(state: TiktikiState, guesser: PlayerId, placeId: Plac
   return { ...state, phase: "over", deadlineAt: null, ending, guessId: placeId, outcome: ending };
 }
 
-/** Host only, for a Tiktiki whose phone has dropped off the table. */
 export function forfeitGuess(state: TiktikiState, isHost: boolean, tiktikiAway: boolean): TiktikiState {
   requirePhase(state, "guess", "Nobody's guessing yet.");
   if (!isHost) reject("NOT_HOST", "Only the host can call time.");
@@ -194,7 +193,6 @@ export function forfeitGuess(state: TiktikiState, isHost: boolean, tiktikiAway: 
   return { ...state, phase: "over", outcome: state.ending };
 }
 
-/** Below this there is nobody left to ask. */
 const MIN_TO_CARRY_ON = 3;
 
 /**
@@ -225,7 +223,6 @@ export function abortRound(state: TiktikiState): TiktikiState {
 
 export const guessedRight = (state: TiktikiState) => state.guessId === state.placeId;
 
-/** See TIKTIKI_BASE_SCORE. The accuser's bonus is for a conviction, not for a Tiktiki who gave up. */
 export function scoreRound(state: TiktikiState): Record<PlayerId, number> {
   const ending = state.outcome === "aborted" ? null : state.ending;
   const right = guessedRight(state);

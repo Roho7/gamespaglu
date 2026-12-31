@@ -23,6 +23,7 @@ import type {
 import { connectRoomRedis, type RoomRedis } from "./redis";
 
 const SWEEP_INTERVAL_MS = 2000;
+const PRESENCE_GRACE_MS = 15_000;
 const REAP_INTERVAL_MS = 10 * 60 * 1000;
 const INTERNAL: Err = { code: "INTERNAL", message: "Something broke on our side." };
 const DONE: Done = { ok: true };
@@ -79,6 +80,25 @@ async function broadcast(code: RoomCode, room: RoomRecord | null) {
   }
 }
 
+async function seatsOnline(code: RoomCode): Promise<Set<string>> {
+  const sockets = await io.in(code).fetchSockets();
+  return new Set(sockets.flatMap((s) => s.data.playerId ?? []));
+}
+
+const audited = new Set<RoomCode>();
+
+function auditPresence(code: RoomCode) {
+  if (audited.has(code)) return;
+  audited.add(code);
+  setTimeout(async () => {
+    try {
+      await broadcast(code, await rooms.keepConnected(code, await seatsOnline(code)));
+    } catch (err) {
+      if (!(err instanceof GameError)) console.error("[presence]", err);
+    }
+  }, PRESENCE_GRACE_MS).unref();
+}
+
 function handle<T>(ack: Ack<T>, fn: () => Promise<T>) {
   return fn().then(
     (data) => ack({ ok: true, data }),
@@ -95,6 +115,7 @@ io.on("connection", (socket: GameSocket) => {
     socket.data.code = room.code;
     socket.data.playerId = playerId;
     await socket.join(room.code);
+    auditPresence(room.code);
     await broadcast(room.code, room);
     return { code: room.code, playerId };
   };
@@ -159,6 +180,7 @@ io.on("connection", (socket: GameSocket) => {
     const { playerId, code } = socket.data;
     if (!playerId || !code) return;
     try {
+      if ((await seatsOnline(code)).has(playerId)) return;
       await broadcast(code, await rooms.setConnected(code, playerId, false));
     } catch (err) {
       if (!(err instanceof GameError)) console.error("[disconnect]", err);

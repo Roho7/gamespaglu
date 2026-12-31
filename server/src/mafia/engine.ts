@@ -34,7 +34,7 @@ export type MafiaState = {
   /** Tonight's picks. Anyone may change theirs until the night resolves. */
   picks: Record<PlayerId, PlayerId>;
   votes: Record<PlayerId, VoteTarget>;
-  /** Who each ghost is pointing at. It stands until they change it or the living catch up. */
+  /** Who each ghost is pointing at. It carries over from night to night until they change it. */
   whispers: Record<PlayerId, PlayerId>;
   /** Who the Doctor saved last night; they cannot save the same player tonight. */
   lastSave: PlayerId | null;
@@ -211,10 +211,10 @@ export function resolveNight(state: MafiaState): MafiaState {
   );
 }
 
-/** Any living player, when the table is ready. There is no discussion timer. */
-export function callVote(state: MafiaState, caller: PlayerId): MafiaState {
+/** Any living player, or the host when every living phone is asleep. There is no discussion timer. */
+export function callVote(state: MafiaState, caller: PlayerId, isHost = false): MafiaState {
   requirePhase(state, "day", "No trial yet. Talk first.");
-  requireAlive(state, caller);
+  if (!isHost) requireAlive(state, caller);
   return { ...state, phase: "vote", votes: {} };
 }
 
@@ -260,10 +260,10 @@ export function resolveVote(state: MafiaState): MafiaState {
   );
 }
 
-/** Any living player, once the table has finished reacting to the verdict. */
-export function fallNight(state: MafiaState, caller: PlayerId): MafiaState {
+/** Any living player, or the host when every living phone is asleep. */
+export function fallNight(state: MafiaState, caller: PlayerId, isHost = false): MafiaState {
   requirePhase(state, "verdict", "The verdict isn't in yet.");
-  requireAlive(state, caller);
+  if (!isHost) requireAlive(state, caller);
   return { ...state, phase: "night", night: state.night + 1, picks: {} };
 }
 

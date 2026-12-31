@@ -51,6 +51,6 @@ export function yourRound(state: RoundState, playerId: PlayerId): GirgitYourRoun
     secretIndex: isGirgit ? null : state.secretIndex,
     hasClued: Boolean(state.clues[playerId]),
     hasVoted: state.voteOpen ? !state.pending.includes(playerId) : true,
-    canStay: state.voteOpen && state.candidates !== null && state.pending.includes(playerId),
+    canStay: state.voteOpen && state.candidates !== null && state.pending.includes(playerId) && Boolean(state.votes[playerId]),
   };
 }

@@ -24,7 +24,6 @@ export type Grid = {
   cells: string[];
 };
 
-/** Below this a vote is one person pointing at another. */
 const MIN_TO_CARRY_ON = 3;
 
 export type RoundState = {
@@ -144,8 +143,9 @@ export function normaliseClue(raw: string): string {
 }
 
 /**
- * Whole-word matching against the secret. Equality would let "big Titanic" through; a raw substring
- * would reject "syrup" because "Up" is a film, and the player could never see why.
+ * Whole-word matching against every word on the grid, not only the secret: refusing just the secret
+ * would let the Girgit find it by trying words. Equality would let "big Titanic" through; a raw
+ * substring would reject "syrup" because "Up" is a film, and the player could never see why.
  */
 export function validateClue(state: RoundState, raw: string): string {
   const clue = normaliseClue(raw);
@@ -154,8 +154,8 @@ export function validateClue(state: RoundState, raw: string): string {
     reject("BAD_CLUE", `Keep it under ${MAX_CLUE_LENGTH} characters.`);
   }
   if (clue.split(" ").length > MAX_CLUE_WORDS) reject("BAD_CLUE", "Two words at most.");
-  if (containsWord(clue, state.cells[state.secretIndex])) {
-    reject("BAD_CLUE", "That gives the word away.");
+  if (state.cells.some((cell) => containsWord(clue, cell))) {
+    reject("BAD_CLUE", "That's already on the board. Use your own words.");
   }
   return clue;
 }
@@ -232,7 +232,6 @@ export function castVote(state: RoundState, voter: PlayerId, target: PlayerId): 
   return settle({ ...state, votes: { ...state.votes, [voter]: target } }, voter);
 }
 
-/** Host only, for a phone asleep in a pocket. Ballots not locked in do not count. */
 export function closeVote(state: RoundState, isHost: boolean): RoundState {
   if (state.phase !== "vote") reject("WRONG_PHASE", "The vote is not open.");
   if (!isHost) reject("NOT_HOST", "Only the host can close the polls.");
@@ -322,7 +321,6 @@ export function submitEscape(state: RoundState, playerId: PlayerId, cellIndex: n
   };
 }
 
-/** The Girgit's phone is gone and so is their guess. */
 export function forfeitEscape(state: RoundState, isHost: boolean, girgitAway: boolean): RoundState {
   if (state.phase !== "escape") reject("WRONG_PHASE", "There is no guess to call time on.");
   if (!isHost) reject("NOT_HOST", "Only the host can call time.");

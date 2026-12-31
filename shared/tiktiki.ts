@@ -59,7 +59,6 @@ export type TiktikiOutcome = TiktikiEnding | "aborted";
 /** What the Tiktiki banks for each ending, before the guess. */
 export const TIKTIKI_BASE_SCORE: Record<TiktikiEnding, number> = { caught: 0, clock: 2, framed: 3, bold: 3, fled: 0 };
 export const SCORE_RIGHT_GUESS = 2;
-/** The town scores when the Tiktiki is caught or shows themselves, and then misses. */
 export const SCORE_TOWN = 1;
 export const SCORE_ACCUSER = 2;
 
@@ -72,7 +71,7 @@ export type TiktikiAction =
   | { type: "accuse"; targetId: PlayerId }
   | { type: "verdict"; guilty: boolean }
   | { type: "verdict:close" }
-  /** Mid-round, this is the Tiktiki blowing their cover: right pays the most in the game, wrong pays nothing. */
+  /** Mid-round, this is the Tiktiki blowing their cover: a wrong guess then scores nothing. */
   | { type: "guess"; placeId: PlaceId }
   /** Host only, and only while the Tiktiki's phone is away. The round ends with no guess. */
   | { type: "guess:forfeit" };

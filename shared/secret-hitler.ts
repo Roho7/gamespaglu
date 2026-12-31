@@ -90,6 +90,8 @@ export type ShTerm = ShVoteResult & {
   /** The policy a third failed election forced through. */
   chaos: Policy | null;
   vetoed: boolean;
+  /** Whose phone was asleep, so their policies were picked at random. */
+  covered: PlayerId[];
   /** What the President drew and what the Chancellor was handed. Null until the game is over. */
   drawn: Policy[] | null;
   handed: Policy[] | null;
