@@ -22,10 +22,11 @@ export function GameReplay({
                 {tried("The Mafia", "went after", r.kill)} {tried("The Doctor", "patched up", r.save)}
               </p>
               <p>{r.died ? `${nameOf(r.died)} got whacked.` : "Everyone made it to morning."}</p>
+              {r.whisper ? <p>The ghosts pointed at {nameOf(r.whisper)}.</p> : null}
               {r.suspicions.length ? (
                 <p className="opacity-80">
                   Villager hunches:{" "}
-                  {r.suspicions.map((s) => `${nameOf(s.voterId)} → ${nameOf(s.targetId)}`).join(", ")}
+                  {r.suspicions.map((s) => `${nameOf(s.voterId)} on ${nameOf(s.targetId)}`).join(", ")}
                 </p>
               ) : null}
             </>
@@ -35,7 +36,7 @@ export function GameReplay({
               <p className="font-bold">{r.out ? `${nameOf(r.out)} got the boot.` : "The town bottled it. Nobody went."}</p>
               {r.ballots.length ? (
                 <p className="opacity-80">
-                  {r.ballots.map((b) => `${nameOf(b.voterId)} → ${target(b.targetId)}`).join(", ")}
+                  {r.ballots.map((b) => `${nameOf(b.voterId)} on ${target(b.targetId)}`).join(", ")}
                 </p>
               ) : null}
             </>

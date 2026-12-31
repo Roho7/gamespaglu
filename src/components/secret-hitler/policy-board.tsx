@@ -1,68 +1,78 @@
-import { Ban, Eye, Search, Skull, Trophy, UserRoundPlus, type LucideIcon } from "lucide-react";
-import { POWER_LABEL } from "@/content/secret-hitler-copy";
+"use client";
+
+import { Eye, Search, Skull, Stamp, Trophy, UserRoundPlus, type LucideIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { PARTY_PALETTE } from "@/components/secret-hitler/party-palette";
+import { POLICY_LABEL, POWER_LABEL, POWER_NEXT } from "@/content/secret-hitler-copy";
 import { theme } from "@/lib/palettes";
 import { cn } from "@/lib/utils";
 import {
   CHAOS_AT,
   FASCIST_BOARDS,
   FASCIST_TO_WIN,
+  HITLER_ZONE,
   LIBERAL_TO_WIN,
   VETO_AT,
   type ShBoard,
+  type ShParty,
   type ShPower,
 } from "@shared/protocol";
 
-export const POWER_ICON: Record<ShPower, LucideIcon> = {
+const POWER_ICON: Record<ShPower, LucideIcon> = {
   investigate: Search,
   "special-election": UserRoundPlus,
   peek: Eye,
   execute: Skull,
 };
 
-const BOARD_PLAYERS: Record<ShBoard, string> = {
-  small: "5 to 6 players",
-  medium: "7 to 8 players",
-  large: "9 to 10 players",
-};
-
-function Slot({ filled, icon: Icon, label }: { filled: boolean; icon?: LucideIcon; label?: string }) {
+function Slot({ filled, icon: Icon, label }: { filled: boolean; icon?: LucideIcon; label: string }) {
+  const still = useReducedMotion();
   return (
     <li
-      className={cn(
-        "flex aspect-[3/4] min-w-0 flex-col items-center justify-center gap-1 border-[length:var(--rule-thin)] border-[var(--cw-shadow)] px-0.5 text-center",
-        filled ? "bg-[var(--cw-shadow)] text-[var(--cw-base)] shadow-[3px_3px_0_var(--cw-highlight)]" : "border-dashed",
-      )}
+      aria-label={label}
+      className="relative flex h-11 min-w-0 items-center justify-center border-[length:var(--rule-thin)] border-dashed border-[var(--cw-shadow)]"
     >
-      {filled ? (
-        <span className="mb-display-sm text-[clamp(1.1rem,5vw,1.6rem)] leading-none">{label}</span>
-      ) : Icon ? (
-        <>
-          <Icon className="size-[clamp(1rem,4.5vw,1.4rem)]" strokeWidth={2.5} aria-hidden />
-          <span className="mb-caps text-[0.5rem] leading-tight">{label}</span>
-        </>
-      ) : null}
+      {Icon ? <Icon className="size-5" strokeWidth={2.5} aria-hidden /> : null}
+      <AnimatePresence initial={false}>
+        {filled ? (
+          <motion.span
+            aria-hidden
+            className="absolute inset-[-2px] flex items-center justify-center bg-[var(--cw-shadow)] text-[var(--cw-base)] shadow-[2px_2px_0_var(--cw-highlight)]"
+            initial={still ? { opacity: 0 } : { opacity: 0, scale: 3, rotate: -20 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 380, damping: 24, delay: still ? 0 : 0.2 }}
+          >
+            <Stamp className="size-5" strokeWidth={2.5} />
+          </motion.span>
+        ) : null}
+      </AnimatePresence>
     </li>
   );
 }
 
 function Track({
-  title,
-  palette,
+  party,
+  count,
+  goal,
   children,
   detail,
 }: {
-  title: string;
-  palette: "cobalt" | "cherry";
+  party: ShParty;
+  count: number;
+  goal: number;
   children: React.ReactNode;
-  detail: string;
+  detail?: string;
 }) {
   return (
-    <section {...theme(palette)} className="bg-[var(--cw-base)] p-2.5 text-[var(--cw-shadow)]">
+    <section {...theme(PARTY_PALETTE[party])} className="bg-[var(--cw-base)] px-2.5 pt-2 pb-2.5 text-[var(--cw-shadow)]">
       <header className="mb-1.5 flex items-baseline justify-between gap-2">
-        <h3 className="mb-display-sm text-xl leading-none">{title}</h3>
-        <p className="mb-caps text-[0.55rem] opacity-80">{detail}</p>
+        <h3 className="mb-display-sm text-xl leading-none">{POLICY_LABEL[party]}</h3>
+        <p className="mb-display-sm text-lg leading-none tabular-nums">
+          {count} of {goal}
+        </p>
       </header>
       {children}
+      {detail ? <p className="mt-1.5 text-xs leading-tight font-bold">{detail}</p> : null}
     </section>
   );
 }
@@ -83,21 +93,23 @@ export function PolicyBoard({
   discardCount: number;
 }) {
   const powers = FASCIST_BOARDS[board];
+  const next = powers[fascist];
+  const warnings = [
+    next ? `${POWER_NEXT[next]}.` : null,
+    fascist >= HITLER_ZONE ? "Elect Hitler Chancellor now and it's over." : null,
+    fascist >= VETO_AT ? "Chancellors can ask for a veto." : null,
+  ].filter(Boolean);
   return (
-    <div className="space-y-2" aria-label="Policy board">
-      <Track title="Liberal" palette="cobalt" detail={`${liberal} of ${LIBERAL_TO_WIN}`}>
+    <section className="space-y-2" aria-label="Policy board">
+      <Track party="liberal" count={liberal} goal={LIBERAL_TO_WIN}>
         <ol className="grid grid-cols-5 gap-1.5">
-          {Array.from({ length: LIBERAL_TO_WIN }, (_, i) => (
-            <Slot
-              key={i}
-              filled={i < liberal}
-              label={i < liberal ? "L" : i === LIBERAL_TO_WIN - 1 ? "Win" : undefined}
-              icon={i === LIBERAL_TO_WIN - 1 ? Trophy : undefined}
-            />
-          ))}
+          {Array.from({ length: LIBERAL_TO_WIN }, (_, i) => {
+            const win = i === LIBERAL_TO_WIN - 1;
+            return <Slot key={i} filled={i < liberal} icon={win ? Trophy : undefined} label={i < liberal ? "Enacted" : win ? "Liberals win" : "Empty"} />;
+          })}
         </ol>
       </Track>
-      <Track title="Fascist" palette="cherry" detail={`${fascist} of ${FASCIST_TO_WIN} · ${BOARD_PLAYERS[board]}`}>
+      <Track party="fascist" count={fascist} goal={FASCIST_TO_WIN} detail={warnings.join(" ") || undefined}>
         <ol className="grid grid-cols-6 gap-1.5">
           {Array.from({ length: FASCIST_TO_WIN }, (_, i) => {
             const power = powers[i] ?? null;
@@ -106,37 +118,30 @@ export function PolicyBoard({
               <Slot
                 key={i}
                 filled={i < fascist}
-                label={i < fascist ? "F" : win ? "Win" : power ? POWER_LABEL[power] : undefined}
                 icon={win ? Trophy : power ? POWER_ICON[power] : undefined}
+                label={i < fascist ? "Enacted" : win ? "Fascists win" : power ? POWER_LABEL[power] : "Empty"}
               />
             );
           })}
         </ol>
-        <p className="mb-caps mt-1.5 flex items-center gap-1 text-[0.55rem] opacity-80">
-          <Ban className="inline size-[1em]" strokeWidth={3} aria-hidden />
-          {fascist >= VETO_AT ? "Veto unlocked" : `Veto unlocks at ${VETO_AT}`}
-          {fascist >= 3 ? " · Electing Hitler now loses it" : " · From 3, electing Hitler loses it"}
-        </p>
       </Track>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm font-bold">
         <div className="flex items-center gap-2">
-          <span className="mb-caps text-sm">Election tracker</span>
+          <span>Failed votes</span>
           <ol className="flex gap-1" aria-label={`${tracker} of ${CHAOS_AT} failed elections`}>
             {Array.from({ length: CHAOS_AT }, (_, i) => (
               <li
                 key={i}
-                className={cn(
-                  "size-4 border-[length:var(--rule-thin)] border-current",
-                  i < tracker && "bg-[var(--loud)]",
-                )}
+                className={cn("size-4 border-[length:var(--rule-thin)] border-current transition-colors", i < tracker && "bg-[var(--loud)]")}
               />
             ))}
           </ol>
+          {tracker === CHAOS_AT - 1 ? <span className="text-[var(--cw-highlight)]">One more is chaos</span> : null}
         </div>
-        <p className="mb-caps text-sm">
-          Deck {deckCount} · Discard {discardCount}
-        </p>
+        <span className="tabular-nums opacity-80">
+          {deckCount} to draw · {discardCount} binned
+        </span>
       </div>
-    </div>
+    </section>
   );
 }

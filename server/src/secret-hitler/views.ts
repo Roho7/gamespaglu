@@ -36,6 +36,7 @@ export function publicRound(s: ShState, roundNo: number): ShPublicRound {
     vetoUnlocked: vetoUnlocked(s),
     vetoAsked: s.vetoAsked,
     lastVote: s.lastVote,
+    terms: (s.terms ?? []).map((t) => (over ? t : { ...t, drawn: null, handed: null })),
     news: s.news,
     outcome: s.outcome,
   };

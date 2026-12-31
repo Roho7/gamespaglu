@@ -34,6 +34,8 @@ export type MafiaState = {
   /** Tonight's picks. Anyone may change theirs until the night resolves. */
   picks: Record<PlayerId, PlayerId>;
   votes: Record<PlayerId, VoteTarget>;
+  /** Who each ghost is pointing at. It carries over from night to night until they change it. */
+  whispers: Record<PlayerId, PlayerId>;
   /** Who the Doctor saved last night; they cannot save the same player tonight. */
   lastSave: PlayerId | null;
   records: MafiaRecord[];
@@ -75,6 +77,7 @@ export function dealMafia(seats: Seat[], rng: Rng): MafiaState {
     night: 1,
     picks: {},
     votes: {},
+    whispers: {},
     lastSave: null,
     records: [],
     outcome: null,
@@ -156,6 +159,25 @@ function pickOf(state: MafiaState, role: MafiaRole): PlayerId | null {
   return by ? (state.picks[by] ?? null) : null;
 }
 
+/** A ghost's one power. The night never waits for it, so the dead cannot stall the living. */
+export function whisper(state: MafiaState, ghost: PlayerId, target: PlayerId): MafiaState {
+  requirePhase(state, "night", "The living can only hear you at night.");
+  if (!state.players.includes(ghost)) reject("NOT_PLAYING", "You are not in this game.");
+  if (!state.fates[ghost]) reject("NOT_PLAYING", "You have a pulse. Use your own voice.");
+  if (!isAlive(state, target)) reject("BAD_TARGET", "They're on your side of the grave. Haunt the living.");
+  return { ...state, whispers: { ...state.whispers, [ghost]: target } };
+}
+
+/** The living player most ghosts point at, or null when they are quiet or split. */
+export function loudestWhisper(state: MafiaState): PlayerId | null {
+  const counts = new Map<PlayerId, number>();
+  for (const target of Object.values(state.whispers ?? {})) {
+    if (isAlive(state, target)) counts.set(target, (counts.get(target) ?? 0) + 1);
+  }
+  const [first, second] = [...counts].sort((a, b) => b[1] - a[1]);
+  return first && first[1] !== second?.[1] ? first[0] : null;
+}
+
 export function resolveNight(state: MafiaState): MafiaState {
   const kill = agreedKill(state);
   const save = pickOf(state, "doctor");
@@ -164,25 +186,35 @@ export function resolveNight(state: MafiaState): MafiaState {
     .filter((p) => state.picks[p])
     .map((p) => ({ voterId: p, targetId: state.picks[p] }));
 
+  const fates: MafiaState["fates"] = died ? { ...state.fates, [died]: "killed" } : state.fates;
+
   return settle(
     {
       ...state,
-      fates: died ? { ...state.fates, [died]: "killed" } : state.fates,
+      fates,
       picks: {},
       lastSave: save,
       records: [
         ...state.records,
-        { kind: "night", night: state.night, kill, save, died, suspicions },
+        {
+          kind: "night",
+          night: state.night,
+          kill,
+          save,
+          died,
+          suspicions,
+          whisper: loudestWhisper({ ...state, fates }),
+        },
       ],
     },
     "day",
   );
 }
 
-/** Any living player, when the table is ready. There is no discussion timer. */
-export function callVote(state: MafiaState, caller: PlayerId): MafiaState {
+/** Any living player, or the host when every living phone is asleep. There is no discussion timer. */
+export function callVote(state: MafiaState, caller: PlayerId, isHost = false): MafiaState {
   requirePhase(state, "day", "No trial yet. Talk first.");
-  requireAlive(state, caller);
+  if (!isHost) requireAlive(state, caller);
   return { ...state, phase: "vote", votes: {} };
 }
 
@@ -228,10 +260,10 @@ export function resolveVote(state: MafiaState): MafiaState {
   );
 }
 
-/** Any living player, once the table has finished reacting to the verdict. */
-export function fallNight(state: MafiaState, caller: PlayerId): MafiaState {
+/** Any living player, or the host when every living phone is asleep. */
+export function fallNight(state: MafiaState, caller: PlayerId, isHost = false): MafiaState {
   requirePhase(state, "verdict", "The verdict isn't in yet.");
-  requireAlive(state, caller);
+  if (!isHost) requireAlive(state, caller);
   return { ...state, phase: "night", night: state.night + 1, picks: {} };
 }
 
@@ -250,6 +282,7 @@ export function removePlayer(state: MafiaState, gone: PlayerId): MafiaState {
       fates: { ...state.fates, [gone]: "left" },
       picks: without(state.picks, gone),
       votes: without(state.votes, gone),
+      whispers: without(state.whispers ?? {}, gone),
       records: [...state.records, { kind: "exit", playerId: gone }],
     },
     state.phase,

@@ -19,10 +19,11 @@ import {
   type ShPhase,
   type ShPower,
   type ShRole,
+  type ShTerm,
   type ShVoteResult,
 } from "../../../shared/protocol";
 import { reject } from "../game/errors";
-import type { Rng, Seat } from "../game/module";
+import type { ActContext, Rng, Seat } from "../game/module";
 import { shuffle } from "../game/random";
 
 export type ShState = {
@@ -44,6 +45,8 @@ export type ShState = {
   termLimited: { president: PlayerId; chancellor: PlayerId } | null;
   votes: Record<PlayerId, boolean>;
   lastVote: ShVoteResult | null;
+  /** Every government so far, with the policies it really held. The view hides those until the end. */
+  terms: ShTerm[];
   hand: Policy[];
   vetoAsked: boolean;
   vetoRefused: boolean;
@@ -126,6 +129,7 @@ export function dealSh(seats: Seat[], rng: Rng): ShState {
     termLimited: null,
     votes: {},
     lastVote: null,
+    terms: [],
     hand: [],
     vetoAsked: false,
     vetoRefused: false,
@@ -180,6 +184,11 @@ function policyWin(s: ShState): ShState | null {
   return null;
 }
 
+const noteTerm = (s: ShState, note: Partial<ShTerm>): ShState => ({
+  ...s,
+  terms: (s.terms ?? []).map((t, i, all) => (i === all.length - 1 ? { ...t, ...note } : t)),
+});
+
 function chaos(s: ShState, rng: Rng): { state: ShState; policy: Policy } {
   const [policy, ...deck] = s.deck;
   const placed = place({ ...s, deck, termLimited: null }, policy);
@@ -190,12 +199,13 @@ function advanceTracker(s: ShState, rng: Rng, news: (chaos: Policy | null) => Sh
   const bumped = { ...s, tracker: s.tracker + 1 };
   if (bumped.tracker < CHAOS_AT) return newRound({ ...bumped, news: news(null) });
   const { state, policy } = chaos(bumped, rng);
-  const told = { ...state, news: news(policy) };
+  const told = noteTerm({ ...state, news: news(policy) }, { chaos: policy });
   return told.phase === "over" ? told : newRound(told);
 }
 
-function enact(s: ShState, policy: Policy, rng: Rng): ShState {
-  const placed = place({ ...s, hand: [], news: { kind: "enacted", policy, chaos: false } }, policy);
+function enact(s: ShState, policy: Policy, rng: Rng, covered: boolean): ShState {
+  const news: ShNews = { kind: "enacted", policy, chaos: false, covered };
+  const placed = noteTerm(place({ ...s, hand: [], news }, policy), { policy });
   const won = policyWin(placed);
   if (won) return won;
   const ready = reshuffled(placed, rng);
@@ -212,8 +222,8 @@ function requirePresident(s: ShState, by: PlayerId) {
 }
 
 function requireTarget(s: ShState, by: PlayerId, target: PlayerId) {
-  if (!isAlive(s, target)) reject("BAD_TARGET", "Pick someone still in the game.");
-  if (target === by) reject("BAD_TARGET", "Pick someone other than yourself.");
+  if (!isAlive(s, target)) reject("BAD_TARGET", "They're past caring. Pick someone with a pulse.");
+  if (target === by) reject("BAD_TARGET", "Nice try. Pick someone who isn't you.");
 }
 
 function requirePower(s: ShState, by: PlayerId, power: ShPower) {
@@ -241,7 +251,10 @@ function vote(s: ShState, by: PlayerId, ja: boolean, rng: Rng): ShState {
   requirePhase(s, "vote", "There's no vote open.");
   if (!isAlive(s, by)) reject("NOT_PLAYING", "The dead don't vote.");
   if (s.votes[by] !== undefined) reject("ALREADY_DONE", "Your vote is already in.");
-  const voted = { ...s, votes: { ...s.votes, [by]: ja } };
+  return countVotes({ ...s, votes: { ...s.votes, [by]: ja } }, rng);
+}
+
+function countVotes(voted: ShState, rng: Rng): ShState {
   if (outstandingVotes(voted).length) return voted;
 
   const ballots = living(voted).map((voterId) => ({ voterId, ja: voted.votes[voterId] }));
@@ -249,10 +262,16 @@ function vote(s: ShState, by: PlayerId, ja: boolean, rng: Rng): ShState {
   const passed = jas * 2 > ballots.length;
   const chancellor = voted.chancellor!;
   const lastVote: ShVoteResult = { president: voted.president, chancellor, ballots, passed };
-  const counted: ShState = { ...voted, lastVote, news: { kind: "vote", passed } };
+  const term: ShTerm = { ...lastVote, policy: null, chaos: null, vetoed: false, covered: [], drawn: null, handed: null };
+  const counted: ShState = {
+    ...voted,
+    lastVote,
+    terms: [...(voted.terms ?? []), term],
+    news: { kind: "vote", passed },
+  };
   if (!passed) {
     return advanceTracker(counted, rng, (c) =>
-      c ? { kind: "enacted", policy: c, chaos: true } : counted.news,
+      c ? { kind: "enacted", policy: c, chaos: true, covered: false } : counted.news,
     );
   }
 
@@ -261,10 +280,11 @@ function vote(s: ShState, by: PlayerId, ja: boolean, rng: Rng): ShState {
   if (zone && elected.roles[chancellor] === "hitler") {
     return win(elected, { winner: "fascist", reason: "hitler-elected" });
   }
+  const drawn = elected.deck.slice(0, 3);
   return {
-    ...elected,
+    ...noteTerm(elected, { drawn }),
     phase: "president",
-    hand: elected.deck.slice(0, 3),
+    hand: drawn,
     deck: elected.deck.slice(3),
     notHitler: zone ? [...elected.notHitler, chancellor] : elected.notHitler,
   };
@@ -275,7 +295,7 @@ function discard(s: ShState, by: PlayerId, index: number): ShState {
   requirePresident(s, by);
   requireIndex(s.hand, index);
   const hand = s.hand.filter((_, i) => i !== index);
-  return { ...s, phase: "chancellor", hand, discard: [...s.discard, s.hand[index]] };
+  return { ...noteTerm(s, { handed: hand }), phase: "chancellor", hand, discard: [...s.discard, s.hand[index]] };
 }
 
 function requireChancellor(s: ShState, by: PlayerId) {
@@ -283,11 +303,11 @@ function requireChancellor(s: ShState, by: PlayerId) {
   if (by !== s.chancellor) reject("NOT_PLAYING", "That's the Chancellor's call.");
 }
 
-function chancellorEnacts(s: ShState, by: PlayerId, index: number, rng: Rng): ShState {
+function chancellorEnacts(s: ShState, by: PlayerId, index: number, rng: Rng, covered = false): ShState {
   requireChancellor(s, by);
   requireIndex(s.hand, index);
   const tossed = s.hand.filter((_, i) => i !== index);
-  return enact({ ...s, discard: [...s.discard, ...tossed] }, s.hand[index], rng);
+  return enact({ ...s, discard: [...s.discard, ...tossed] }, s.hand[index], rng, covered);
 }
 
 function askVeto(s: ShState, by: PlayerId): ShState {
@@ -301,7 +321,7 @@ function answerVeto(s: ShState, by: PlayerId, agree: boolean, rng: Rng): ShState
   requirePhase(s, "veto", "Nobody asked for a veto.");
   requirePresident(s, by);
   if (!agree) return { ...s, phase: "chancellor", vetoRefused: true, news: { kind: "veto-refused" } };
-  const binned = { ...s, discard: [...s.discard, ...s.hand], hand: [] };
+  const binned = { ...noteTerm(s, { vetoed: true }), discard: [...s.discard, ...s.hand], hand: [] };
   return advanceTracker(reshuffled(binned, rng), rng, (c) => ({ kind: "vetoed", chaos: c }));
 }
 
@@ -345,8 +365,63 @@ function execute(s: ShState, by: PlayerId, target: PlayerId): ShState {
   return newRound(shot);
 }
 
-export function reduce(s: ShState, by: PlayerId, action: ShAction, rng: Rng): ShState {
+const anyTile = (hand: Policy[], rng: Rng) => Math.floor(rng() * hand.length);
+
+export function holdingUp(s: ShState): PlayerId[] {
+  switch (s.phase) {
+    case "nominate":
+    case "president":
+    case "veto":
+    case "power":
+      return [s.president];
+    case "chancellor":
+      return [s.chancellor!];
+    case "vote":
+      return outstandingVotes(s);
+    case "over":
+      return [];
+  }
+}
+
+/**
+ * Carries on without whoever has dropped off the table: missing ballots are Nein, tiles are picked
+ * blind, a veto is refused, and a nomination or power is lost.
+ */
+export function cover(s: ShState, isHost: boolean, isAway: (id: PlayerId) => boolean, rng: Rng): ShState {
+  if (!isHost) reject("NOT_HOST", "Only the host can do that.");
+  const sleepers = holdingUp(s).filter(isAway);
+  if (sleepers.length === 0) reject("WRONG_PHASE", "Nobody's asleep. Give them a minute.");
+  const blind = (by: PlayerId) => noteTerm(s, { covered: [...(s.terms?.at(-1)?.covered ?? []), by] });
+  const passedOver: ShNews = { kind: "passed-over", targetId: s.president };
+  switch (s.phase) {
+    case "vote":
+      return countVotes(
+        { ...s, votes: { ...s.votes, ...Object.fromEntries(sleepers.map((p) => [p, false])) } },
+        rng,
+      );
+    case "president":
+      return {
+        ...discard(blind(s.president), s.president, anyTile(s.hand, rng)),
+        news: { kind: "covered", targetId: s.president },
+      };
+    case "chancellor":
+      return chancellorEnacts(blind(s.chancellor!), s.chancellor!, anyTile(s.hand, rng), rng, true);
+    case "veto":
+      return answerVeto(s, s.president, false, rng);
+    default:
+      return newRound({ ...s, news: passedOver });
+  }
+}
+
+export function reduce(
+  s: ShState,
+  by: PlayerId,
+  action: ShAction,
+  rng: Rng,
+  away: Pick<ActContext, "isHost" | "isAway"> = { isHost: false, isAway: () => false },
+): ShState {
   if (s.phase === "over") reject("WRONG_PHASE", "This game is over.");
+  if (action.type === "cover") return cover(s, away.isHost, away.isAway, rng);
   if (!s.players.includes(by)) reject("NOT_PLAYING", "You're not in this game.");
   switch (action.type) {
     case "nominate":

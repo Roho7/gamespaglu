@@ -74,7 +74,7 @@ describe("public view", () => {
       role: "villager",
       fate: "killed",
     });
-    expect(view.news).toEqual({ night: 1, died: "v1" });
+    expect(view.news).toEqual({ night: 1, died: "v1", whisper: null });
   });
 
   test("still names a player who left, with their role", () => {

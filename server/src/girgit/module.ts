@@ -16,10 +16,13 @@ import {
   abortRound,
   callVote,
   castVote,
+  closeVote,
   stayPut,
   dealRound,
   expireClues,
+  forfeitEscape,
   pickGrid,
+  removePlayer,
   scoreRound,
   setClueSeconds,
   submitClue,
@@ -49,7 +52,8 @@ function parseSettings(raw: unknown, current: GirgitSettings): GirgitSettings {
 }
 
 function parseAction(raw: unknown): GirgitAction {
-  switch (field(raw, "type")) {
+  const type = field(raw, "type");
+  switch (type) {
     case "clue:submit":
       return { type: "clue:submit", word: String(field(raw, "word") ?? "") };
     case "vote:call":
@@ -57,7 +61,9 @@ function parseAction(raw: unknown): GirgitAction {
     case "vote:cast":
       return { type: "vote:cast", targetId: String(field(raw, "targetId") ?? "") };
     case "vote:stay":
-      return { type: "vote:stay" };
+    case "vote:close":
+    case "escape:forfeit":
+      return { type };
     case "escape:guess":
       return { type: "escape:guess", cellIndex: Number(field(raw, "cellIndex")) };
     default:
@@ -76,12 +82,11 @@ export function girgitModule(grids: readonly Grid[]): GameModule<"girgit", Round
     parseSettings,
     parseAction,
     deal(seats, settings, previous, rng, now) {
-      const players = seats.map((s) => s.id);
       const used = previous?.usedGridIds ?? [];
       const grid = pickGrid(grids, settings.packs, used, previous?.gridId ?? null, rng);
-      return dealRound(players, grid, rng, now, settings.clueSeconds, used);
+      return dealRound(seats, grid, rng, now, settings.clueSeconds, used);
     },
-    act(state, playerId, action) {
+    act(state, playerId, action, { isHost, isAway }) {
       switch (action.type) {
         case "clue:submit":
           return submitClue(state, playerId, action.word);
@@ -91,12 +96,16 @@ export function girgitModule(grids: readonly Grid[]): GameModule<"girgit", Round
           return castVote(state, playerId, action.targetId);
         case "vote:stay":
           return stayPut(state, playerId);
+        case "vote:close":
+          return closeVote(state, isHost);
         case "escape:guess":
           return submitEscape(state, playerId, action.cellIndex);
+        case "escape:forfeit":
+          return forfeitEscape(state, isHost, isAway(state.girgit));
       }
     },
     settingsChanged: (state, settings) => setClueSeconds(state, settings.clueSeconds),
-    removePlayer: (state) => state,
+    removePlayer,
     abort: abortRound,
     deadline: (state) => state.deadlineAt,
     expire: expireClues,

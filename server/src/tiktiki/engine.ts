@@ -117,10 +117,7 @@ export const trialOutstanding = (state: TiktikiState): PlayerId[] =>
   jurors(state).filter((p) => state.trial?.votes[p] === undefined);
 
 function toGuess(state: TiktikiState, ending: TiktikiEnding): TiktikiState {
-  const next = { ...state, ending, deadlineAt: null };
-  return isPresent(state, state.tiktikiId)
-    ? { ...next, phase: "guess" }
-    : { ...next, phase: "over", outcome: ending };
+  return { ...state, ending, deadlineAt: null, phase: "guess" };
 }
 
 /** Anyone, once a round. The clock stops while the table votes. */
@@ -175,22 +172,49 @@ export function expireClock(state: TiktikiState): TiktikiState {
   return state.phase === "questioning" ? toGuess({ ...state, msLeft: 0 }, "clock") : state;
 }
 
-/** The Tiktiki's one formal guess, from the twelve on the table. */
+/**
+ * The Tiktiki's one guess, from the twelve on the table. During questioning it is a gamble they choose
+ * to take; once the questioning is over they are owed it.
+ */
 export function guessPlace(state: TiktikiState, guesser: PlayerId, placeId: PlaceId): TiktikiState {
-  requirePhase(state, "guess", "Not yet. Keep your poker face on.");
+  if (state.phase !== "guess" && state.phase !== "questioning") {
+    reject("WRONG_PHASE", "Not now. Keep your poker face on.");
+  }
   if (guesser !== state.tiktikiId) reject("NOT_PLAYING", "You already know where you are. Act natural.");
   if (!state.suspects.includes(placeId)) reject("BAD_TARGET", "That place isn't on the table.");
-  return { ...state, phase: "over", guessId: placeId, outcome: state.ending };
+  const ending = state.ending ?? "bold";
+  return { ...state, phase: "over", deadlineAt: null, ending, guessId: placeId, outcome: ending };
 }
 
-/** A player who leaves mid-round keeps the round going: their vote is dropped and nothing ends early. */
-export function removePlayer(state: TiktikiState, gone: PlayerId): TiktikiState {
+export function forfeitGuess(state: TiktikiState, isHost: boolean, tiktikiAway: boolean): TiktikiState {
+  requirePhase(state, "guess", "Nobody's guessing yet.");
+  if (!isHost) reject("NOT_HOST", "Only the host can call time.");
+  if (!tiktikiAway) reject("WRONG_PHASE", "The Tiktiki is right there. Let them sweat.");
+  return { ...state, phase: "over", outcome: state.ending };
+}
+
+const MIN_TO_CARRY_ON = 3;
+
+/**
+ * The round carries on without a player who leaves, and never waits for them. Two departures change
+ * it: the Tiktiki's ends the round, since there is nobody left to catch, and the accused's ends their
+ * trial.
+ */
+export function removePlayer(state: TiktikiState, gone: PlayerId, now: number): TiktikiState {
   if (state.phase === "over" || !isPresent(state, gone)) return state;
   const next = { ...state, gone: [...state.gone, gone] };
-  if (next.phase === "guess" && gone === state.tiktikiId) return { ...next, phase: "over", outcome: state.ending };
+  if (gone === state.tiktikiId) {
+    const ending = state.ending ?? "fled";
+    return { ...next, phase: "over", deadlineAt: null, ending, outcome: ending };
+  }
+  if (present(next).length < MIN_TO_CARRY_ON) return abortRound(next);
   if (!next.trial || next.phase !== "accusation") return next;
+  if (gone === next.trial.accusedId) {
+    return { ...next, phase: "questioning", trial: null, deadlineAt: now + state.msLeft };
+  }
   const votes = Object.fromEntries(Object.entries(next.trial.votes).filter(([p]) => p !== gone));
-  return { ...next, trial: { ...next.trial, votes } };
+  const ballot = { ...next, trial: { ...next.trial, votes } };
+  return trialOutstanding(ballot).length === 0 ? resolveTrial(ballot, now) : ballot;
 }
 
 export function abortRound(state: TiktikiState): TiktikiState {
@@ -199,17 +223,17 @@ export function abortRound(state: TiktikiState): TiktikiState {
 
 export const guessedRight = (state: TiktikiState) => state.guessId === state.placeId;
 
-/** See TIKTIKI_BASE_SCORE. The town scores only for a catch the Tiktiki can't talk their way out of. */
 export function scoreRound(state: TiktikiState): Record<PlayerId, number> {
   const ending = state.outcome === "aborted" ? null : state.ending;
   const right = guessedRight(state);
-  const townWins = ending === "caught" && !right;
+  const bust = ending === "bold" && !right;
+  const townWins = bust || ending === "fled" || (ending === "caught" && !right);
   return Object.fromEntries(
     state.players.map((p) => {
       if (!ending) return [p, 0];
-      if (p === state.tiktikiId) return [p, TIKTIKI_BASE_SCORE[ending] + (right ? SCORE_RIGHT_GUESS : 0)];
+      if (p === state.tiktikiId) return [p, bust ? 0 : TIKTIKI_BASE_SCORE[ending] + (right ? SCORE_RIGHT_GUESS : 0)];
       if (!townWins) return [p, 0];
-      return [p, p === state.trial?.accuserId ? SCORE_ACCUSER : SCORE_TOWN];
+      return [p, ending === "caught" && p === state.trial?.accuserId ? SCORE_ACCUSER : SCORE_TOWN];
     }),
   );
 }

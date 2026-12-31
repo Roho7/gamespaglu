@@ -12,7 +12,7 @@ import {
   type PlayerId,
 } from "../../../shared/protocol";
 import { reject } from "../game/errors";
-import type { Now, Rng } from "../game/module";
+import type { Now, Rng, Seat } from "../game/module";
 import { shuffle } from "../game/random";
 
 export type Grid = {
@@ -24,10 +24,13 @@ export type Grid = {
   cells: string[];
 };
 
+const MIN_TO_CARRY_ON = 3;
+
 export type RoundState = {
   phase: GirgitPhase;
   /** Frozen at the deal. A round is never redealt under the people playing it. */
   players: PlayerId[];
+  names: Record<PlayerId, string>;
   girgit: PlayerId;
   gridId: string;
   /** Every grid this room has dealt, this one included, so a session never repeats one. */
@@ -76,13 +79,14 @@ export function pickGrid(
 }
 
 export function dealRound(
-  players: PlayerId[],
+  seats: Seat[],
   grid: Grid,
   rng: Rng,
   now: Now,
   clueSeconds: number,
   usedGridIds: readonly string[] = [],
 ): RoundState {
+  const players = seats.map((s) => s.id);
   if (players.length < GIRGIT_MIN_PLAYERS) {
     reject("NOT_ENOUGH_PLAYERS", `Girgit needs at least ${GIRGIT_MIN_PLAYERS} players.`);
   }
@@ -92,7 +96,8 @@ export function dealRound(
   const startedAt = now();
   return {
     phase: "clues",
-    players: [...players],
+    players,
+    names: Object.fromEntries(seats.map((s) => [s.id, s.name])),
     girgit: players[Math.floor(rng() * players.length)],
     gridId: grid.id,
     usedGridIds: usedGridIds.includes(grid.id) ? [...usedGridIds] : [...usedGridIds, grid.id],
@@ -138,8 +143,9 @@ export function normaliseClue(raw: string): string {
 }
 
 /**
- * Whole-word matching against the secret. Equality would let "big Titanic" through; a raw substring
- * would reject "syrup" because "Up" is a film, and the player could never see why.
+ * Whole-word matching against every word on the grid, not only the secret: refusing just the secret
+ * would let the Girgit find it by trying words. Equality would let "big Titanic" through; a raw
+ * substring would reject "syrup" because "Up" is a film, and the player could never see why.
  */
 export function validateClue(state: RoundState, raw: string): string {
   const clue = normaliseClue(raw);
@@ -148,8 +154,8 @@ export function validateClue(state: RoundState, raw: string): string {
     reject("BAD_CLUE", `Keep it under ${MAX_CLUE_LENGTH} characters.`);
   }
   if (clue.split(" ").length > MAX_CLUE_WORDS) reject("BAD_CLUE", "Two words at most.");
-  if (containsWord(clue, state.cells[state.secretIndex])) {
-    reject("BAD_CLUE", "That gives the word away.");
+  if (state.cells.some((cell) => containsWord(clue, cell))) {
+    reject("BAD_CLUE", "That's already on the board. Use your own words.");
   }
   return clue;
 }
@@ -224,6 +230,12 @@ export function castVote(state: RoundState, voter: PlayerId, target: PlayerId): 
     reject("NOT_PLAYING", "Only the tied players are up for it.");
   }
   return settle({ ...state, votes: { ...state.votes, [voter]: target } }, voter);
+}
+
+export function closeVote(state: RoundState, isHost: boolean): RoundState {
+  if (state.phase !== "vote") reject("WRONG_PHASE", "The vote is not open.");
+  if (!isHost) reject("NOT_HOST", "Only the host can close the polls.");
+  return resolveVote({ ...state, pending: [] });
 }
 
 /** In a revote, standing by the vote you already cast. */
@@ -309,6 +321,42 @@ export function submitEscape(state: RoundState, playerId: PlayerId, cellIndex: n
   };
 }
 
+export function forfeitEscape(state: RoundState, isHost: boolean, girgitAway: boolean): RoundState {
+  if (state.phase !== "escape") reject("WRONG_PHASE", "There is no guess to call time on.");
+  if (!isHost) reject("NOT_HOST", "Only the host can call time.");
+  if (!girgitAway) reject("WRONG_PHASE", "The Girgit is right there. Let them sweat.");
+  return { ...state, phase: "reveal", deadlineAt: null, outcome: "girgit-caught" };
+}
+
+const without = <V>(xs: Record<PlayerId, V>, gone: PlayerId): Record<PlayerId, V> =>
+  Object.fromEntries(Object.entries(xs).filter(([k, v]) => k !== gone && v !== gone));
+
+/**
+ * A player who leaves is never waited on again. If it was the Girgit there is nobody left to catch,
+ * so the round ends there and then.
+ */
+export function removePlayer(state: RoundState, gone: PlayerId): RoundState {
+  if (state.phase === "reveal" || !state.players.includes(gone)) return state;
+  if (gone === state.girgit) {
+    return { ...state, phase: "reveal", voteOpen: false, pending: [], deadlineAt: null, outcome: "girgit-fled" };
+  }
+  const players = state.players.filter((p) => p !== gone);
+  if (players.length < MIN_TO_CARRY_ON) return abortRound(state);
+  const clues = { ...state.clues };
+  delete clues[gone];
+  const next = { ...state, players, clues };
+  if (state.phase === "clues" && cluesOutstanding(next) === 0) {
+    return { ...next, phase: "discuss", deadlineAt: null };
+  }
+  if (state.phase !== "vote") return next;
+  if (state.candidates?.includes(gone)) {
+    return { ...next, votes: {}, pending: players, candidates: null };
+  }
+  const pending = players.filter((p) => state.pending.includes(p) || state.votes[p] === gone);
+  const ballot = { ...next, votes: without(state.votes, gone), pending };
+  return pending.length === 0 ? resolveVote(ballot) : ballot;
+}
+
 /** For when somebody has genuinely gone home. No score. */
 export function abortRound(state: RoundState): RoundState {
   return { ...state, phase: "reveal", deadlineAt: null, outcome: "aborted" };
@@ -326,6 +374,7 @@ export function scoreRound(state: RoundState): Record<PlayerId, number> {
       delta[state.girgit] = SCORE_GIRGIT_GUESSED;
       break;
     case "girgit-caught":
+    case "girgit-fled":
       for (const p of state.players) if (p !== state.girgit) delta[p] = SCORE_INNOCENT;
       break;
     case "aborted":

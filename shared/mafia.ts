@@ -34,7 +34,9 @@ export type MafiaAction =
   | { type: "vote:call" }
   | { type: "vote:cast"; targetId: VoteTarget }
   | { type: "vote:close" }
-  | { type: "night:fall" };
+  | { type: "night:fall" }
+  /** The dead only. Point the living at someone; the favourite is read out in the morning. */
+  | { type: "ghost:whisper"; targetId: PlayerId };
 
 export type Ballot<T = PlayerId> = { voterId: PlayerId; targetId: T };
 
@@ -45,6 +47,7 @@ export type MafiaNightRecord = {
   save: PlayerId | null;
   died: PlayerId | null;
   suspicions: Ballot[];
+  whisper: PlayerId | null;
 };
 
 export type MafiaVoteRecord = {
@@ -83,7 +86,8 @@ export type MafiaPublicRound = {
   mix: RoleMix;
   /** Living players the current night or vote is still waiting on. A count, never names. */
   waitingOn: number;
-  news: { night: number; died: PlayerId | null } | null;
+  /** `whisper` is who the ghosts point at, or null while they are quiet or split. */
+  news: { night: number; died: PlayerId | null; whisper: PlayerId | null } | null;
   vote: MafiaPublicVote | null;
   outcome: MafiaOutcome | null;
   /** Every night and vote, including what each role chose. Only once the game is over. */
@@ -99,4 +103,6 @@ export type MafiaYourRound = {
   pick: PlayerId | null;
   vote: VoteTarget | null;
   lastSave: PlayerId | null;
+  /** Who you are pointing at from beyond the grave. */
+  whisper: PlayerId | null;
 };

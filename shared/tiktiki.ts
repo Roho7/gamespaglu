@@ -49,14 +49,16 @@ export const placeName = (id: PlaceId): string => PLACE_NAMES[id];
 export const thePlace = (id: PlaceId): string => `the ${PLACE_NAMES[id].toLowerCase()}`;
 export const isPlaceId = (v: unknown): v is PlaceId => PLACE_IDS.includes(v as PlaceId);
 
-/** How the questioning ended. Every ending goes on to the Tiktiki's guess. */
-export type TiktikiEnding = "caught" | "framed" | "clock";
+/**
+ * How the questioning ended. `caught`, `framed` and `clock` go on to the Tiktiki's guess. `bold` is the
+ * Tiktiki naming the place mid-round, and `fled` is them leaving the room, so both end it there.
+ */
+export type TiktikiEnding = "caught" | "framed" | "clock" | "bold" | "fled";
 export type TiktikiOutcome = TiktikiEnding | "aborted";
 
 /** What the Tiktiki banks for each ending, before the guess. */
-export const TIKTIKI_BASE_SCORE: Record<TiktikiEnding, number> = { caught: 0, clock: 2, framed: 3 };
+export const TIKTIKI_BASE_SCORE: Record<TiktikiEnding, number> = { caught: 0, clock: 2, framed: 3, bold: 3, fled: 0 };
 export const SCORE_RIGHT_GUESS = 2;
-/** The town scores only when it catches the Tiktiki and the Tiktiki then misses. */
 export const SCORE_TOWN = 1;
 export const SCORE_ACCUSER = 2;
 
@@ -69,7 +71,10 @@ export type TiktikiAction =
   | { type: "accuse"; targetId: PlayerId }
   | { type: "verdict"; guilty: boolean }
   | { type: "verdict:close" }
-  | { type: "guess"; placeId: PlaceId };
+  /** Mid-round, this is the Tiktiki blowing their cover: a wrong guess then scores nothing. */
+  | { type: "guess"; placeId: PlaceId }
+  /** Host only, and only while the Tiktiki's phone is away. The round ends with no guess. */
+  | { type: "guess:forfeit" };
 
 export type TiktikiBallot = { voterId: PlayerId; guilty: boolean };
 

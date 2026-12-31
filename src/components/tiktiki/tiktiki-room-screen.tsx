@@ -1,39 +1,35 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Settings } from "lucide-react";
-import { PaletteGrain } from "@/components/artwork/palette-grain";
+import { useState } from "react";
 import { BandButton } from "@/components/layout/band-button";
 import { MarqueeBanner } from "@/components/layout/marquee-banner";
-import { PageCorners } from "@/components/layout/page-corners";
-import { SideDrawer } from "@/components/layout/side-drawer";
-import { PhaseCurtain } from "@/components/mafia/phase-curtain";
-import { RematchCountdown } from "@/components/mafia/rematch-countdown";
-import { SeatBoard, type SeatSlip } from "@/components/mafia/seat-board";
+import { HoldToPeek } from "@/components/room/hold-to-peek";
+import { useCurtain, type CurtainBeat } from "@/components/room/phase-curtain";
 import { PlayerAvatar } from "@/components/room/player-avatar";
+import { BandNote, CutOffBand, SleeperStrip, StartBand } from "@/components/room/room-band";
 import { RoomLobby } from "@/components/room/room-lobby";
-import { TapToast } from "@/components/room/tap-toast";
+import { MenuAction, RoomMenu } from "@/components/room/room-menu";
+import { RoomStage, StageHeader, useRoomStage, useTurnNudge } from "@/components/room/room-stage";
+import { SeatBoard, type SeatSlip } from "@/components/room/seat-board";
 import { AccuseDrawer } from "@/components/tiktiki/accuse-drawer";
-import { HoldToRevealPlace, PlaceCardFace } from "@/components/tiktiki/place-card";
+import { PlaceCardFace } from "@/components/tiktiki/place-card";
 import { PlaceList } from "@/components/tiktiki/place-list";
 import { PlacesDrawer } from "@/components/tiktiki/places-drawer";
+import { QuestionPrompt } from "@/components/tiktiki/question-prompt";
 import { RoundClock } from "@/components/tiktiki/round-clock";
 import { TiktikiRules } from "@/components/tiktiki/tiktiki-rules";
-import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/controls";
-import type { Beat } from "@/content/mafia-copy";
-import { ASK_RULE, tiktikiBeats } from "@/content/tiktiki-copy";
+import { listOf, plural } from "@/content/beats";
+import { ASK_RULE, NOT_A_LIZARD, tiktikiBeats } from "@/content/tiktiki-copy";
 import type { RoomHandle } from "@/lib/hooks/use-room";
-import { useOnline } from "@/lib/hooks/use-online";
-import { paletteById, theme } from "@/lib/palettes";
-import { dayBreaks, gavel, primeAudio, revealHit } from "@/lib/sound-and-haptics";
+import { paletteById } from "@/lib/palettes";
+import { dayBreaks, gavel, revealHit } from "@/lib/sound-and-haptics";
 import {
   ROUND_MINUTES_OPTIONS,
+  SCORE_RIGHT_GUESS,
   placeName,
   thePlace,
-  type Done,
   type PlaceId,
-  type Result,
   type RoomStateOf,
   type TiktikiAction,
   type TiktikiPublicRound,
@@ -41,49 +37,78 @@ import {
 
 const NEON = paletteById("neon");
 const LEMON = paletteById("lemon");
-const TOAST_MS = 2600;
 
 type TiktikiRoom = RoomStateOf<"tiktiki">;
+type NameOf = (id: string) => string;
 
-const CUES: Partial<Record<TiktikiRoom["phase"], () => void>> = {
-  questioning: dayBreaks,
-  accusation: gavel,
-  guess: revealHit,
-  over: revealHit,
-};
+const missed = (round: TiktikiPublicRound) => round.guessId !== round.placeId;
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const townWon = (round: TiktikiPublicRound) =>
+  round.outcome === "fled" || ((round.outcome === "caught" || round.outcome === "bold") && missed(round));
 
-const listOf = (names: string[]) =>
-  names.length <= 1 ? (names[0] ?? "Nobody") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+function overBeat(round: TiktikiPublicRound, seed: string, nameOf: NameOf): CurtainBeat {
+  if (round.outcome === "aborted" || !round.placeId || !round.tiktikiId) {
+    return { ...tiktikiBeats.over(seed, "aborted", {}), cue: revealHit };
+  }
+  const tiktiki = nameOf(round.tiktikiId);
+  const result =
+    round.outcome === "fled"
+      ? "fled"
+      : round.outcome === "bold"
+        ? missed(round) ? "blown" : "bold"
+        : townWon(round) ? "town" : "escaped";
+  return {
+    ...tiktikiBeats.over(seed, result, {
+      tiktiki,
+      place: thePlace(round.placeId),
+      guess: round.guessId ? thePlace(round.guessId) : "nothing at all",
+    }),
+    faces: [{ name: tiktiki, stamp: townWon(round) ? "Squashed" : undefined }],
+    cue: revealHit,
+  };
+}
 
-const townWon = (round: TiktikiPublicRound) => round.outcome === "caught" && round.guessId !== round.placeId;
-
-function beatFor(phase: TiktikiRoom["phase"], round: TiktikiPublicRound, seed: string, nameOf: (id: string) => string): Beat | null {
+function beatFor(phase: TiktikiRoom["phase"], round: TiktikiPublicRound, seed: string, nameOf: NameOf): CurtainBeat | null {
   const trial = round.trial;
-  const tiktiki = round.tiktikiId ? nameOf(round.tiktikiId) : "";
+  const ballots = trial?.ballots?.map((b) => ({
+    id: b.voterId,
+    name: nameOf(b.voterId),
+    says: b.guilty ? "Guilty" : "Innocent",
+    loud: b.guilty,
+  }));
+  const accused = trial ? nameOf(trial.accusedId) : "";
   switch (phase) {
     case "questioning":
       return trial?.convicted === false
-        ? tiktikiBeats.acquitted(
-          seed,
-          nameOf(trial.accusedId),
-          listOf((trial.ballots ?? []).filter((b) => !b.guilty).map((b) => nameOf(b.voterId))),
-        )
-        : tiktikiBeats.deal(seed, nameOf(round.firstAskerId));
+        ? {
+            ...tiktikiBeats.acquitted(
+              seed,
+              accused,
+              listOf((trial.ballots ?? []).filter((b) => !b.guilty).map((b) => nameOf(b.voterId)), "Somebody"),
+            ),
+            ballots,
+            cue: dayBreaks,
+          }
+        : {
+            ...(round.accusers.length ? tiktikiBeats.bolted(seed) : tiktikiBeats.deal(seed, nameOf(round.firstAskerId))),
+            cue: dayBreaks,
+          };
     case "accusation":
-      return trial ? tiktikiBeats.trial(seed, nameOf(trial.accuserId), nameOf(trial.accusedId)) : null;
-    case "guess":
-      return round.ending
-        ? tiktikiBeats.unmasked(seed, round.ending, tiktiki, trial ? nameOf(trial.accusedId) : "")
+      return trial
+        ? { ...tiktikiBeats.trial(seed, nameOf(trial.accuserId), accused), faces: [{ name: accused, stamp: "Accused" }], cue: gavel }
         : null;
+    case "guess": {
+      const { ending } = round;
+      if (!ending || ending === "bold" || ending === "fled") return null;
+      return {
+        ...tiktikiBeats.unmasked(seed, ending, round.tiktikiId ? nameOf(round.tiktikiId) : "", accused),
+        ballots: ending === "clock" ? undefined : ballots,
+        faces: ending === "clock" ? undefined : [{ name: accused, stamp: ending === "caught" ? "Tiktiki" : "Innocent" }],
+        cue: revealHit,
+      };
+    }
     case "over":
-      if (round.outcome === "aborted" || !round.placeId) return tiktikiBeats.over(seed, "aborted", {});
-      return tiktikiBeats.over(seed, townWon(round) ? "town" : "escaped", {
-        tiktiki,
-        place: thePlace(round.placeId),
-        guess: round.guessId ? thePlace(round.guessId) : "nothing at all",
-      });
+      return overBeat(round, seed, nameOf);
     default:
       return null;
   }
@@ -92,7 +117,7 @@ function beatFor(phase: TiktikiRoom["phase"], round: TiktikiPublicRound, seed: s
 /**
  * The Tiktiki play surface. During questioning it is a clock, the turn sign and one hold-to-peek
  * card, the same on every phone; the places are a drawer away. A trial freezes the clock and asks
- * everyone else for a verdict, and every round ends on the Tiktiki's guess.
+ * everyone else for a verdict. Rounds end on the Tiktiki's guess, or the moment they blow their cover.
  */
 export function TiktikiRoomScreen({
   state,
@@ -103,150 +128,143 @@ export function TiktikiRoomScreen({
   room: RoomHandle<"tiktiki">;
   reconnecting: boolean;
 }) {
-  const round = state.round;
-  const your = state.your;
-  const phase = state.phase;
-  const stage = `${state.code}:${round?.roundNo ?? 0}:${phase}:${round?.accusers.length ?? 0}`;
-
-  const [toast, setToast] = useState<string | null>(null);
-  const [guess, setGuess] = useState<{ stage: string; id: PlaceId } | null>(null);
-  const [seenStage, setSeenStage] = useState(stage);
-  const [curtain, setCurtain] = useState<string | null>(null);
-  const heard = useRef(stage);
-  const online = useOnline();
-  const cutOff = !online || reconnecting;
-
-  if (stage !== seenStage) {
-    setSeenStage(stage);
-    setCurtain(round ? stage : null);
-  }
-
-  useEffect(() => {
-    if (!toast) return;
-    const id = setTimeout(() => setToast(null), TOAST_MS);
-    return () => clearTimeout(id);
-  }, [toast]);
-
-  useEffect(() => {
-    if (heard.current === stage) return;
-    heard.current = stage;
-    CUES[phase]?.();
-  }, [stage, phase]);
-
-  const lift = useCallback(() => setCurtain(null), []);
+  const { round, your, phase } = state;
+  const moment = round ? `${state.code}:${round.roundNo}:${phase}:${round.accusers.length}` : null;
+  const stage = useRoomStage(room, reconnecting);
+  const curtain = useCurtain(moment);
+  const [guess, setGuess] = useState<{ moment: string; id: PlaceId } | null>(null);
 
   const isHost = state.hostId === state.you;
-  const lobby = !round;
-  const palette = phase === "over" && round && townWon(round) ? LEMON : NEON;
-  const nameOf = (id: string) =>
-    round?.roster.find((p) => p.id === id)?.name ?? state.players.find((p) => p.id === id)?.name ?? "Someone";
-  const beat = round ? beatFor(phase, round, stage, nameOf) : null;
-  const chosenPlace = guess?.stage === stage ? guess.id : null;
-  const trial = round?.trial ?? null;
   const live = round !== null && phase !== "over";
-  const short = state.players.length < state.minPlayers;
-  const host = nameOf(state.hostId);
+  const palette = round && phase === "over" && round.outcome !== "aborted" && townWon(round) ? LEMON : NEON;
+  const seatOf = (id: string) => state.players.find((s) => s.id === id);
+  const nameOf: NameOf = (id) => round?.roster.find((p) => p.id === id)?.name ?? seatOf(id)?.name ?? "Someone";
+  const beat = round && moment ? beatFor(phase, round, moment, nameOf) : null;
+  const trial = round?.trial ?? null;
   const playing = Boolean(your) && Boolean(round?.roster.find((p) => p.id === state.you)?.present);
+  const chosen = guess?.moment === moment ? guess.id : null;
+  const send = (action: TiktikiAction, done?: string) => void stage.tell(room.act(action), done);
 
-  const send = async (action: TiktikiAction, done: string) => {
-    primeAudio();
-    const r = await room.act(action);
-    setToast(r.ok ? done : r.error.message);
-  };
-  const hostDo = async (fn: () => Promise<Result<Done>>, done: string) => {
-    const r = await fn();
-    setToast(r.ok ? done : r.error.message);
-  };
+  const judging = phase === "accusation" && playing && trial?.accusedId !== state.you && your?.verdict === null;
+  const guessing = phase === "guess" && your?.tiktiki === true;
+  useTurnNudge(!curtain.raised && (judging || guessing) ? moment : null);
+
+  const asleep = (round?.roster ?? [])
+    .filter((p) => p.present && seatOf(p.id)?.connected === false)
+    .filter((p) =>
+      phase === "accusation"
+        ? p.id !== trial?.accusedId && !trial?.votedBy.includes(p.id)
+        : phase === "guess" && p.id === round?.tiktikiId,
+    )
+    .map((p) => p.name);
+  const rescue =
+    phase === "guess"
+      ? {
+          label: "Call time",
+          detail: "No guess, no bonus.",
+          onClick: () => send({ type: "guess:forfeit" }, "Time's up"),
+        }
+      : {
+          label: "Bang the gavel",
+          detail: "Missing votes count as innocent.",
+          onClick: () => send({ type: "verdict:close" }, "Gavel's down"),
+        };
 
   const votesIn = trial ? `${trial.votedBy.length} of ${trial.total} votes in` : "";
 
+  const callPlace = (placeId: PlaceId) =>
+    your?.tiktiki ? send({ type: "guess", placeId }) : stage.setToast(NOT_A_LIZARD);
+
   function band() {
-    if (cutOff) {
+    if (stage.cutOff) return <CutOffBand online={stage.online} />;
+    if (!round || phase === "over") {
       return (
-        <div className="mb-band relative flex-col px-4 py-3 text-center">
-          <p className="mb-display-sm text-base">{online ? "Reconnecting…" : "No signal"}</p>
-          <p className="mb-caps text-[0.55rem] opacity-70">Your seat and your secret are safe. Hang tight.</p>
-        </div>
+        <StartBand
+          isHost={isHost}
+          host={nameOf(state.hostId)}
+          players={state.players.length}
+          minPlayers={state.minPlayers}
+          first={!round}
+          deal="Deal the cards"
+          again="Run it back"
+          onStart={stage.start}
+        />
       );
     }
-    if (lobby || phase === "over") {
-      return isHost ? (
-        <BandButton
-          onClick={() => {
-            primeAudio();
-            void room.start();
-          }}
-          disabled={short}
-          detail={short ? `Round up ${plural(state.minPlayers - state.players.length, "more player", "more players")}` : undefined}
-        >
-          {lobby ? "Deal the cards" : "Run it back"}
-        </BandButton>
-      ) : (
-        <p className="mb-band mb-display-sm flex-1 py-10 text-2xl">
-          {lobby ? `Waiting for ${host} to deal…` : `Waiting for ${host} to run it back…`}
-        </p>
-      );
-    }
-    if (!your || !playing || !round) {
-      return (
-        <p className="mb-band mb-caps flex-1 py-10 text-center text-xs">Pull up a chair. You&apos;re in next round.</p>
-      );
-    }
+    if (!your || !playing) return <BandNote detail="You're in next round">Pull up a chair</BandNote>;
     switch (phase) {
       case "questioning":
         return (
           <AccuseDrawer
-            key={stage}
+            key={moment}
             suspects={round.roster
               .filter((p) => p.present && p.id !== state.you)
-              .map((p) => ({
-                id: p.id,
-                name: p.name,
-                away: !state.players.find((s) => s.id === p.id)?.connected,
-              }))}
+              .map((p) => ({ id: p.id, name: p.name, away: !seatOf(p.id)?.connected }))}
             palette={palette}
             used={round.accusers.includes(state.you)}
-            onAccuse={(id) => void send({ type: "accuse", targetId: id }, "Order in the court")}
+            onAccuse={(id) => send({ type: "accuse", targetId: id })}
           />
         );
       case "accusation":
         if (trial?.accusedId === state.you) {
-          return <p className="mb-band mb-display-sm flex-1 py-10 text-2xl">They&apos;re onto you. Look innocent.</p>;
+          return <BandNote detail={votesIn}>They&apos;re onto you. Look innocent.</BandNote>;
         }
         if (your.verdict !== null) {
-          return <p className="mb-band mb-caps flex-1 py-10 text-center text-xs">Vote&apos;s in · {votesIn}</p>;
+          return <BandNote detail={votesIn}>You said {your.verdict ? "guilty" : "innocent"}</BandNote>;
         }
         return (
           <>
-            <BandButton onClick={() => void send({ type: "verdict", guilty: true }, "Guilty, says you")} detail="Lock 'em up">
+            <BandButton onClick={() => send({ type: "verdict", guilty: true })} detail="Lock 'em up">
               Guilty
             </BandButton>
-            <BandButton onClick={() => void send({ type: "verdict", guilty: false }, "Innocent, says you")} detail="Let 'em go">
+            <BandButton onClick={() => send({ type: "verdict", guilty: false })} detail="Let 'em go">
               Innocent
             </BandButton>
           </>
         );
       case "guess":
-        return your.tiktiki ? (
+        return guessing ? (
           <BandButton
-            onClick={() => chosenPlace && void send({ type: "guess", placeId: chosenPlace }, "Called it")}
-            disabled={!chosenPlace}
-            detail={chosenPlace ? `Final answer: ${placeName(chosenPlace)}` : "Tap a place first"}
+            onClick={() => chosen && send({ type: "guess", placeId: chosen })}
+            disabled={!chosen}
+            detail={chosen ? "Final answer?" : "Tap a place first"}
           >
-            Call it
+            {chosen ? placeName(chosen) : "Call it"}
           </BandButton>
         ) : (
-          <p className="mb-band mb-display-sm flex-1 py-10 text-2xl">The Tiktiki is thinking…</p>
+          <BandNote detail="Nobody help them">{round.tiktikiId ? nameOf(round.tiktikiId) : "The Tiktiki"} is guessing…</BandNote>
         );
       default:
         return null;
     }
   }
 
+  const cardFace = your ? (your.tiktiki ? null : your.placeId) : undefined;
+  const card =
+    cardFace !== undefined && playing ? (
+      <HoldToPeek shape="card" label="Hold to peek" className="mx-auto">
+        <PlaceCardFace face={cardFace} palette={palette} className="w-[min(20rem,82vw)]" />
+      </HoldToPeek>
+    ) : null;
+
+  const portrait = (id: string) => (
+    <span className="size-28 overflow-hidden border-[length:var(--rule-thin)] border-[color:var(--cw-secondary)] bg-[var(--loud)] shadow-[5px_5px_0_var(--shadow-ink)]">
+      <PlayerAvatar seed={nameOf(id)} palette={palette} className="size-full scale-125" />
+    </span>
+  );
+
   function field() {
     if (!round) {
       return (
-        <RoomLobby code={state.code} players={state.players} minPlayers={state.minPlayers} maxPlayers={state.maxPlayers}>
+        <RoomLobby
+          code={state.code}
+          players={state.players}
+          minPlayers={state.minPlayers}
+          maxPlayers={state.maxPlayers}
+          palette={palette}
+          invite={Boolean(room.join)}
+          onToast={stage.setToast}
+        >
           {isHost ? (
             <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
               <span className="mb-caps text-sm opacity-70">Clock</span>
@@ -254,7 +272,7 @@ export function TiktikiRoomScreen({
                 <Chip
                   key={m}
                   active={state.settings.roundMinutes === m}
-                  onClick={() => void room.configure({ roundMinutes: m })}
+                  onClick={() => void stage.tell(room.configure({ roundMinutes: m }))}
                 >
                   {m} min
                 </Chip>
@@ -266,83 +284,71 @@ export function TiktikiRoomScreen({
         </RoomLobby>
       );
     }
-    const face = your ? (your.tiktiki ? null : your.placeId) : undefined;
-    const card = face !== undefined && playing ? <HoldToRevealPlace face={face} palette={palette} /> : null;
 
     switch (phase) {
       case "questioning":
         return (
-          <div className="mx-auto my-auto flex w-full max-w-md flex-col items-center gap-7">
+          <div className="mx-auto my-auto flex w-full max-w-md flex-col items-center gap-6">
             <RoundClock deadlineAt={round.deadlineAt} msLeft={round.msLeft} roundMs={round.roundMs} />
             <MarqueeBanner
-              headline={`${nameOf(round.firstAskerId)} asks first`}
+              headline={round.accusers.length ? "Back to the questions" : `${nameOf(round.firstAskerId)} asks first`}
               detail={ASK_RULE}
               className="w-full"
             />
             {card}
+            <QuestionPrompt />
           </div>
         );
-      case "accusation": {
-        const accused = round.roster.find((p) => p.id === trial?.accusedId);
-        return (
-          <div className="mx-auto my-auto flex w-full max-w-md flex-col items-center gap-6 text-center">
-            <RoundClock deadlineAt={null} msLeft={round.msLeft} roundMs={round.roundMs} />
-            {accused ? (
-              <>
-                <div className="flex flex-col items-center gap-2">
-                  <span className="size-24 overflow-hidden border-[length:var(--rule-thin)] border-[color:var(--cw-secondary)] bg-[var(--loud)] shadow-[5px_5px_0_var(--shadow-ink)]">
-                    <PlayerAvatar seed={accused.name} palette={palette} className="size-full scale-125" />
-                  </span>
-                  <span className="mb-caps text-sm">{beat?.title}</span>
-                </div>
-                <header className="space-y-1.5">
-                  <h2 className="mb-display mb-shadow text-4xl leading-none">{accused.id === state.you ? "You're on trial" : `${accused.name} is On trial`}</h2>
-                  <p className="text-sm font-semibold opacity-85">{votesIn}.</p>
-                </header>
-              </>
-            ) : null}
+      case "accusation":
+        return trial ? (
+          <div className="mx-auto my-auto flex w-full max-w-md flex-col items-center gap-5">
+            {portrait(trial.accusedId)}
+            <StageHeader
+              when="Clock stopped"
+              title={trial.accusedId === state.you ? "You're on trial" : `${nameOf(trial.accusedId)} is on trial`}
+            >
+              {trial.accusedId === state.you
+                ? "Talk your way out. One vote for innocent and you walk."
+                : `${nameOf(trial.accuserId)} says guilty. Everyone has to agree, or they walk.`}
+            </StageHeader>
             {card}
           </div>
-        );
-      }
+        ) : null;
       case "guess":
-        return your?.tiktiki ? (
+        return guessing ? (
           <div className="mx-auto w-full max-w-md space-y-4">
-            <header className="space-y-1.5 text-center">
-              <h2 className="mb-display mb-shadow text-4xl leading-none">The Tiktiki is guessing</h2>
-              <p className="text-sm font-semibold opacity-85">+2 points</p>
-            </header>
-            <PlaceList places={round.suspects} selected={chosenPlace} onTap={(id) => setGuess({ stage, id })} />
+            <StageHeader when="One guess" title="Where are we?">
+              Name the place for {plural(SCORE_RIGHT_GUESS, "point", "points")}.
+            </StageHeader>
+            <PlaceList places={round.suspects} selected={chosen} onTap={(id) => moment && setGuess({ moment, id })} />
           </div>
         ) : (
-          <div className="mx-auto my-auto flex w-full max-w-md flex-col items-center gap-6 text-center">
-            <header className="space-y-1.5">
-              <h2 className="mb-display mb-shadow text-4xl leading-none">{beat?.title}</h2>
-              <p className="text-sm font-semibold opacity-85">{beat?.line}</p>
-            </header>
-            {card}
+          <div className="mx-auto my-auto flex w-full max-w-md flex-col items-center gap-5">
+            {round.tiktikiId ? portrait(round.tiktikiId) : null}
+            <StageHeader when="One guess" title={beat?.title ?? ""}>
+              {beat?.line}
+            </StageHeader>
           </div>
         );
       case "over": {
         const slips: SeatSlip[] = round.roster.map((p) => {
-          const seat = state.players.find((s) => s.id === p.id);
+          const seat = seatOf(p.id);
           const got = round.points?.[p.id] ?? 0;
           return {
             id: p.id,
             name: p.name,
             you: p.id === state.you,
             away: !p.present,
-            note: `${p.id === round.tiktikiId ? "Tiktiki · " : ""}${plural(seat?.score ?? 0, "pt", "pts")}`,
+            note: [p.id === round.tiktikiId ? "Tiktiki" : null, seat ? plural(seat.score, "pt", "pts") : null].filter(Boolean).join(" · "),
             badge: got ? `+${got}` : null,
             selected: p.id === round.tiktikiId,
           };
         });
         return (
           <div className="mx-auto w-full max-w-md space-y-5">
-            <header className="space-y-1.5 text-center">
-              <h2 className="mb-display mb-shadow text-4xl leading-none">{beat?.title}</h2>
-              <p className="text-sm font-semibold opacity-85">{beat?.line}</p>
-            </header>
+            <StageHeader when={`Round ${round.roundNo}`} title={beat?.title ?? ""}>
+              {beat?.line}
+            </StageHeader>
             {round.placeId && round.outcome !== "aborted" ? (
               <PlaceCardFace face={round.placeId} palette={palette} className="mx-auto w-44 -rotate-[0.4deg]" />
             ) : null}
@@ -356,79 +362,45 @@ export function TiktikiRoomScreen({
   }
 
   return (
-    <div {...theme(palette)} className="mb-stage flex h-dvh flex-col">
-      <TapToast message={toast} />
-      <RematchCountdown key={state.startsAt ?? "idle"} startsAt={state.startsAt} palette={NEON} />
-      <PhaseCurtain beat={beat && curtain === stage ? { ...beat, id: stage } : null} palette={palette} onDone={lift} />
-      <div className="mb-label mb-label-bleed min-h-0 flex-1">
-        <PaletteGrain palette={palette} tone="ink" className="absolute inset-0" />
-        <div {...theme(palette, { flipped: true })} className="mb-label-field relative flex min-h-0 flex-1 flex-col">
-          <h1 className="sr-only">Tiktiki</h1>
-          <PageCorners
-            room={state.players}
-            extra={
-              <>
-                <SideDrawer label="How to play" icon="?" title="How to play" className="mb-square-btn mb-display-sm text-2xl">
-                  <TiktikiRules />
-                </SideDrawer>
-                {live && round ? <PlacesDrawer key={round.roundNo} places={round.suspects} /> : null}
-                <SideDrawer
-                  label="Room"
-                  icon={<Settings className="size-5" strokeWidth={2.5} aria-hidden />}
-                  title={`Room ${state.code}`}
-                  className="mb-square-btn"
-                >
-                  {isHost && phase === "accusation" ? (
-                    <div className="space-y-1.5">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => hostDo(() => room.act({ type: "verdict:close" }), "Gavel's down")}
-                      >
-                        Bang the gavel
-                      </Button>
-                      <p className="text-sm opacity-70">Someone&apos;s phone dozed off? Anyone who hasn&apos;t voted counts as not guilty.</p>
-                    </div>
-                  ) : null}
-                  {isHost && live ? (
-                    <div className="space-y-1.5">
-                      <Button variant="secondary" size="sm" onClick={() => hostDo(room.abort, "Round called off")}>
-                        Call it off
-                      </Button>
-                      <p className="text-sm opacity-70">Ends this round. Nobody scores, nobody heard anything.</p>
-                    </div>
-                  ) : null}
-                  {isHost && state.players.length > 1 ? (
-                    <div className="space-y-2">
-                      <p className="mb-caps text-sm opacity-60">Show someone the door</p>
-                      <div className="flex flex-wrap gap-2">
-                        {state.players
-                          .filter((p) => p.id !== state.you)
-                          .map((p) => (
-                            <Button
-                              key={p.id}
-                              variant="tertiary"
-                              size="sm"
-                              onClick={() => hostDo(() => room.kick(p.id), `${p.name} has left the building`)}
-                            >
-                              {p.name}
-                            </Button>
-                          ))}
-                      </div>
-                      <p className="text-sm opacity-70">For someone who has actually gone home. The round carries on without them.</p>
-                    </div>
-                  ) : null}
-                  <Button variant="tertiary" size="sm" onClick={room.leave}>
-                    Leave the room
-                  </Button>
-                </SideDrawer>
-              </>
-            }
+    <RoomStage
+      title="Tiktiki"
+      palette={palette}
+      players={state.players}
+      startsAt={state.startsAt}
+      toast={stage.toast}
+      beat={beat && moment && curtain.raised ? { ...beat, id: moment } : null}
+      onLift={curtain.lift}
+      rules={<TiktikiRules />}
+      corners={
+        live ? (
+          <PlacesDrawer
+            key={round.roundNo}
+            places={round.suspects}
+            onCall={phase === "questioning" && playing && !stage.cutOff ? callPlace : undefined}
           />
-          <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-16 pb-8 sm:px-8">{field()}</div>
-        </div>
-        <div className="relative flex">{band()}</div>
-      </div>
-    </div>
+        ) : null
+      }
+      menu={
+        <RoomMenu
+          code={state.code}
+          players={state.players}
+          you={state.you}
+          isHost={isHost}
+          live={live}
+          callOff="Ends this round. Nobody scores, nobody heard anything."
+          kickCost="The round carries on without them, unless they were the Tiktiki."
+          leaveCost="If you're the Tiktiki, the round ends and everyone else scores."
+          onAbort={() => void stage.tell(room.abort(), "Round called off")}
+          onKick={(p) => void stage.tell(room.kick(p.id), `${p.name} has left the building`)}
+          onLeave={() => void room.leave()}
+        >
+          {isHost && phase === "accusation" ? <MenuAction {...rescue} /> : null}
+        </RoomMenu>
+      }
+      strip={!stage.cutOff && live ? <SleeperStrip names={asleep} rescue={isHost ? rescue : null} /> : null}
+      band={band()}
+    >
+      {field()}
+    </RoomStage>
   );
 }

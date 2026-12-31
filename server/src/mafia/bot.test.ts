@@ -82,6 +82,7 @@ describe("mafiaBrain", () => {
         const { bot, move: next } = moves[Math.floor(rng() * moves.length)];
         s = mafiaModule.act(s, bot, mafiaModule.parseAction(next!.action), {
           isHost: false,
+          isAway: () => false,
           rng,
           now: () => 0,
         });

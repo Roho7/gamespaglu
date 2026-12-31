@@ -62,7 +62,7 @@ export function publicRound(state: MafiaState, roundNo: number): MafiaPublicRoun
         : state.phase === "vote"
           ? voteOutstanding(state).length
           : 0,
-    news: night ? { night: night.night, died: night.died } : null,
+    news: night ? { night: night.night, died: night.died, whisper: night.whisper ?? null } : null,
     vote: publicVote(state),
     outcome: state.outcome,
     replay: over ? state.records : null,
@@ -90,5 +90,6 @@ export function yourRound(state: MafiaState, playerId: PlayerId): MafiaYourRound
     pick: state.phase === "night" ? (state.picks[playerId] ?? null) : null,
     vote: state.phase === "vote" ? (state.votes[playerId] ?? null) : null,
     lastSave: role === "doctor" ? state.lastSave : null,
+    whisper: alive ? null : (state.whispers?.[playerId] ?? null),
   };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { shuffle } from "../game/random";
-import { expectRefusal, fixed, seeded } from "../test/helpers";
+import { expectRefusal, fixed, seats, seeded } from "../test/helpers";
 import {
   abortRound,
   callVote,
@@ -30,7 +30,7 @@ const GRID: Grid = {
 };
 const P = ["a", "b", "c", "d"];
 
-const deal = (rng = seeded(7)): RoundState => dealRound(P, GRID, rng, CLOCK, 60);
+const deal = (rng = seeded(7)): RoundState => dealRound(seats(P), GRID, rng, CLOCK, 60);
 
 function toDiscuss(s: RoundState): RoundState {
   for (const p of P) s = submitClue(s, p, `clue-${p}`);
@@ -38,7 +38,7 @@ function toDiscuss(s: RoundState): RoundState {
 }
 
 function toEscape(): RoundState {
-  let s = callVote(toDiscuss(dealRound(P, GRID, fixed(0), CLOCK, 60)), "b");
+  let s = callVote(toDiscuss(dealRound(seats(P), GRID, fixed(0), CLOCK, 60)), "b");
   for (const [voter, target] of [["b", "a"], ["c", "a"], ["d", "a"], ["a", "b"]] as const) {
     s = castVote(s, voter, target);
   }
@@ -57,18 +57,18 @@ describe("deal", () => {
   });
 
   test("refuses below the minimum player count", () => {
-    expectRefusal("NOT_ENOUGH_PLAYERS", () => dealRound(["a", "b"], GRID, seeded(1), CLOCK, 60));
+    expectRefusal("NOT_ENOUGH_PLAYERS", () => dealRound(seats(["a", "b"]), GRID, seeded(1), CLOCK, 60));
   });
 
   test("refuses a grid that is not exactly 16", () => {
     expectRefusal("INTERNAL", () =>
-      dealRound(P, { ...GRID, cells: GRID.cells.slice(0, 15) }, seeded(1), CLOCK, 60),
+      dealRound(seats(P), { ...GRID, cells: GRID.cells.slice(0, 15) }, seeded(1), CLOCK, 60),
     );
   });
 
   test("moves cell positions between rounds, so a grid cannot be learnt by layout", () => {
-    const a = dealRound(P, GRID, seeded(3), CLOCK, 60).cells;
-    const b = dealRound(P, GRID, seeded(99), CLOCK, 60).cells;
+    const a = dealRound(seats(P), GRID, seeded(3), CLOCK, 60).cells;
+    const b = dealRound(seats(P), GRID, seeded(99), CLOCK, 60).cells;
     expect(a).not.toEqual(b);
     expect([...a].sort()).toEqual([...b].sort());
   });
@@ -81,8 +81,8 @@ describe("deal", () => {
   });
 
   test("records the grid among those used", () => {
-    expect(dealRound(P, GRID, seeded(1), CLOCK, 60, ["old"]).usedGridIds).toEqual(["old", "test"]);
-    expect(dealRound(P, GRID, seeded(1), CLOCK, 60, ["test"]).usedGridIds).toEqual(["test"]);
+    expect(dealRound(seats(P), GRID, seeded(1), CLOCK, 60, ["old"]).usedGridIds).toEqual(["old", "test"]);
+    expect(dealRound(seats(P), GRID, seeded(1), CLOCK, 60, ["test"]).usedGridIds).toEqual(["test"]);
   });
 
   test("shuffle keeps every element", () => {
@@ -147,6 +147,11 @@ describe("clues", () => {
     expect(validateClue(s, "iceberg")).toBe("iceberg");
   });
 
+  test("refuse any word on the grid, so a refusal never tells the Girgit which one it is", () => {
+    const s: RoundState = { ...deal(), cells: ["Titanic", "Up", ...GRID.cells.slice(2)], secretIndex: 0 };
+    expectRefusal("BAD_CLUE", () => validateClue(s, "up"));
+  });
+
   test("a short secret does not poison every clue containing its letters", () => {
     const s: RoundState = { ...deal(), cells: ["Up", ...GRID.cells.slice(1)], secretIndex: 0 };
     expect(validateClue(s, "syrup")).toBe("syrup");
@@ -180,7 +185,7 @@ describe("vote", () => {
 
   const P6 = ["a", "b", "c", "d", "e", "f"];
   const open6 = () => {
-    let s = dealRound(P6, GRID, fixed(0), CLOCK, 60);
+    let s = dealRound(seats(P6), GRID, fixed(0), CLOCK, 60);
     for (const p of P6) s = submitClue(s, p, `clue-${p}`);
     return callVote(s, "a");
   };
@@ -195,7 +200,7 @@ describe("vote", () => {
   });
 
   test("a second dead heat lets the Girgit walk", () => {
-    let s = callVote(toDiscuss(dealRound(P, GRID, fixed(0), CLOCK, 60)), "a");
+    let s = callVote(toDiscuss(dealRound(seats(P), GRID, fixed(0), CLOCK, 60)), "a");
     s = cast(s, [["a", "b"], ["b", "a"], ["c", "d"], ["d", "c"]]);
     s = cast(s, [["a", "c"], ["b", "d"], ["c", "a"], ["d", "b"]]);
     expect(s).toMatchObject({ phase: "reveal", accused: null, outcome: "girgit-escaped" });
@@ -227,7 +232,7 @@ describe("vote", () => {
   });
 
   test("accusing an innocent ends the round with the Girgit escaping", () => {
-    let s = callVote(toDiscuss(dealRound(P, GRID, fixed(0), CLOCK, 60)), "a");
+    let s = callVote(toDiscuss(dealRound(seats(P), GRID, fixed(0), CLOCK, 60)), "a");
     expect(s.girgit).toBe("a");
     for (const [voter, target] of [["a", "b"], ["b", "c"], ["c", "b"], ["d", "b"]] as const) {
       s = castVote(s, voter, target);
@@ -303,7 +308,7 @@ describe("deadlines", () => {
 
   test("a timer change mid-clue is measured from when clues opened", () => {
     let t = 1_000_000;
-    const s = dealRound(P, GRID, seeded(7), () => t, 60);
+    const s = dealRound(seats(P), GRID, seeded(7), () => t, 60);
     const opened = s.cluesStartedAt;
     expect(s.deadlineAt).toBe(opened + 60_000);
     t += 25_000;

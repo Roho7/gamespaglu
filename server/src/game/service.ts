@@ -194,6 +194,17 @@ export class RoomService {
     return this.change(code, (r) => setPresence(r, playerId, connected));
   }
 
+  /**
+   * Marks everyone without a live socket as away. A restart loses the disconnects it caused, so a
+   * phone that never came back would otherwise look awake forever.
+   */
+  keepConnected(code: RoomCode, online: ReadonlySet<PlayerId>) {
+    return this.change(code, (r) => ({
+      ...r,
+      players: r.players.map((p) => ({ ...p, connected: online.has(p.id) })),
+    }));
+  }
+
   /** Times out every overdue phase. One room failing never stops the others. */
   async sweep(onError: (code: RoomCode, err: unknown) => void): Promise<RoomRecord[]> {
     const changed: RoomRecord[] = [];

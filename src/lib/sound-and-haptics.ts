@@ -84,3 +84,10 @@ export function gavel() {
   setTimeout(() => tone(196, 140, 0.22), 180);
   buzz([30, 150, 40]);
 }
+
+/** The table is waiting on this phone: two quick taps. */
+export function yourTurn() {
+  tone(740, 70, 0.12);
+  setTimeout(() => tone(988, 110, 0.12), 90);
+  buzz([35, 45, 35]);
+}

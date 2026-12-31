@@ -18,7 +18,7 @@ export function TutorialVideo({ video, className }: { video: GuideVideo; classNa
         Watch how to play
       </summary>
       {open ? (
-        <div className="mx-auto mt-3 aspect-[9/16] w-full max-w-[18rem] border-[length:var(--rule-thin)] border-[var(--cw-shadow)] bg-black">
+        <div className="mx-auto mt-3 aspect-[9/16] w-full max-w-[18rem] border-[length:var(--rule-thin)] border-[var(--cw-shadow)] bg-[var(--cw-shadow)]">
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?rel=0&playsinline=1`}
             title={video.title}

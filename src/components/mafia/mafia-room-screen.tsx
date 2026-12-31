@@ -1,77 +1,91 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Settings } from "lucide-react";
-import { PaletteGrain } from "@/components/artwork/palette-grain";
+import { useState } from "react";
+import { Ghost } from "lucide-react";
 import { BandButton } from "@/components/layout/band-button";
-import { PageCorners } from "@/components/layout/page-corners";
-import { SideDrawer } from "@/components/layout/side-drawer";
+import { mafiaAwards } from "@/components/mafia/awards";
 import { GameReplay } from "@/components/mafia/game-replay";
+import { MafiaCard } from "@/components/mafia/mafia-card";
 import { FATE_LABEL, MafiaRules, ROLE_LABEL, mixLine } from "@/components/mafia/mafia-rules";
-import { PhaseCurtain } from "@/components/mafia/phase-curtain";
-import { RematchCountdown } from "@/components/mafia/rematch-countdown";
-import { SeatBoard, type SeatSlip } from "@/components/mafia/seat-board";
-import { YourCard } from "@/components/mafia/your-card";
+import { AwardList } from "@/components/room/award-list";
+import { DealScreen } from "@/components/room/deal-screen";
+import { HoldToPeek } from "@/components/room/hold-to-peek";
+import { useCurtain, type CurtainBeat } from "@/components/room/phase-curtain";
+import { BandNote, CutOffBand, SleeperStrip, StartBand } from "@/components/room/room-band";
 import { RoomLobby } from "@/components/room/room-lobby";
-import { TapToast } from "@/components/room/tap-toast";
-import { Button } from "@/components/ui/button";
-import { mafiaBeats, type Beat } from "@/content/mafia-copy";
+import { MenuAction, RoomMenu } from "@/components/room/room-menu";
+import { RoomStage, StageHeader, useFreshDeal, useRoomStage } from "@/components/room/room-stage";
+import { SeatBoard, type SeatSlip } from "@/components/room/seat-board";
+import { listOf, plural } from "@/content/beats";
+import { mafiaBeats, whisperLine } from "@/content/mafia-copy";
 import type { RoomHandle } from "@/lib/hooks/use-room";
-import { useOnline } from "@/lib/hooks/use-online";
-import { paletteById, theme } from "@/lib/palettes";
-import { dayBreaks, gavel, nightFalls, primeAudio, revealHit } from "@/lib/sound-and-haptics";
+import { paletteById } from "@/lib/palettes";
+import { dayBreaks, gavel, nightFalls, revealHit } from "@/lib/sound-and-haptics";
 import {
   NO_ONE,
   sideOf,
-  type Done,
   type MafiaAction,
   type MafiaPublicRound,
-  type Result,
   type RoomStateOf,
+  type VoteTarget,
 } from "@shared/protocol";
 
 const DAY = paletteById("cherry");
 const NIGHT = paletteById("cobalt");
-const TOAST_MS = 2600;
 
 type MafiaRoom = RoomStateOf<"mafia">;
 
-const CUES: Partial<Record<MafiaRoom["phase"], () => void>> = {
-  night: nightFalls,
-  day: dayBreaks,
-  vote: gavel,
-  verdict: revealHit,
-  over: revealHit,
-};
-
-function beatFor(phase: MafiaRoom["phase"], round: MafiaPublicRound, seed: string): Beat | null {
+function beatFor(phase: MafiaRoom["phase"], round: MafiaPublicRound, seed: string): CurtainBeat | null {
+  const player = (id: string | null) => round.roster.find((r) => r.id === id);
   const fallen = (id: string | null) => {
-    const p = round.roster.find((r) => r.id === id);
+    const p = player(id);
     return p?.role ? { name: p.name, role: p.role } : null;
   };
   switch (phase) {
     case "night":
-      return mafiaBeats.night(seed);
-    case "day":
-      return mafiaBeats.morning(seed, fallen(round.news?.died ?? null));
+      return { ...(round.night === 1 ? mafiaBeats.dealt(seed) : mafiaBeats.night(seed)), cue: nightFalls };
+    case "day": {
+      const died = fallen(round.news?.died ?? null);
+      return {
+        ...mafiaBeats.morning(seed, died),
+        faces: died ? [{ name: died.name, stamp: FATE_LABEL.killed }] : undefined,
+        cue: died ? revealHit : dayBreaks,
+      };
+    }
     case "vote":
-      return mafiaBeats.vote(seed);
-    case "verdict":
-      return mafiaBeats.verdict(seed, fallen(round.vote?.result?.out ?? null));
+      return { ...mafiaBeats.vote(seed), cue: gavel };
+    case "verdict": {
+      const result = round.vote?.result;
+      const out = fallen(result?.out ?? null);
+      const says = (t: VoteTarget) => (t === NO_ONE ? "No one" : (player(t)?.name ?? "Someone"));
+      return {
+        ...mafiaBeats.verdict(seed, out),
+        ballots: result?.ballots.map((b) => ({
+          id: b.voterId,
+          name: player(b.voterId)?.name ?? "Someone",
+          says: says(b.targetId),
+          loud: b.targetId === result.out,
+        })),
+        faces: out ? [{ name: out.name, stamp: FATE_LABEL.voted }] : undefined,
+        cue: revealHit,
+      };
+    }
     case "over":
-      return mafiaBeats.over(seed, round.outcome ?? "aborted");
+      return {
+        ...mafiaBeats.over(seed, round.outcome ?? "aborted"),
+        faces: round.roster.filter((p) => p.role && sideOf(p.role) === round.outcome).map((p) => ({ name: p.name })),
+        cue: revealHit,
+      };
     default:
       return null;
   }
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
 /**
  * The Mafia play surface. Every living player's screen says the same words and offers the same
- * seats at night; what a pick means lives only on the hold-to-reveal card. Each new beat raises a
- * curtain on every phone at once, with the same line, sound and buzz, and the palette turns cobalt
- * at night and cherry by day.
+ * seats at night; what a pick means lives only on the hold-to-peek card. The dead keep playing:
+ * they point at a suspect, and the living hear the favourite in the morning. The palette turns
+ * cobalt at night and cherry by day.
  */
 export function MafiaRoomScreen({
   state,
@@ -82,69 +96,44 @@ export function MafiaRoomScreen({
   room: RoomHandle<"mafia">;
   reconnecting: boolean;
 }) {
-  const round = state.round;
-  const your = state.your;
-  const phase = state.phase;
-  const stage = `${state.code}:${round?.roundNo ?? 0}:${round?.night ?? 0}:${phase}`;
-
-  const [toast, setToast] = useState<string | null>(null);
-  const [choice, setChoice] = useState<{ stage: string; id: string } | null>(null);
-  const [seenStage, setSeenStage] = useState(stage);
-  const [curtain, setCurtain] = useState<string | null>(null);
-  const heard = useRef(stage);
-  const online = useOnline();
-  const cutOff = !online || reconnecting;
-
-  if (stage !== seenStage) {
-    setSeenStage(stage);
-    setCurtain(round ? stage : null);
-  }
-
-  useEffect(() => {
-    if (!toast) return;
-    const id = setTimeout(() => setToast(null), TOAST_MS);
-    return () => clearTimeout(id);
-  }, [toast]);
-
-  useEffect(() => {
-    if (heard.current === stage) return;
-    heard.current = stage;
-    CUES[phase]?.();
-  }, [stage, phase]);
-
-  const lift = useCallback(() => setCurtain(null), []);
+  const { round, your, phase } = state;
+  const deal = round ? `${state.code}:${round.roundNo}` : null;
+  const moment = round ? `${deal}:${round.night}:${phase}` : null;
+  const stage = useRoomStage(room, reconnecting);
+  const curtain = useCurtain(moment);
+  const card = useFreshDeal("mafia", deal);
+  const [choice, setChoice] = useState<{ moment: string; id: string } | null>(null);
 
   const isHost = state.hostId === state.you;
   const alive = your?.alive ?? false;
-  const lobby = !round;
-  const palette = phase === "night" ? NIGHT : DAY;
-  const chosen = choice?.stage === stage ? choice.id : null;
-  const beat = round ? beatFor(phase, round, stage) : null;
-  const nameOf = (id: string) =>
-    round?.roster.find((p) => p.id === id)?.name ??
-    state.players.find((p) => p.id === id)?.name ??
-    "Someone";
+  const over = phase === "over";
+  const live = round !== null && !over;
+  const night = phase === "night";
+  const palette = night ? NIGHT : DAY;
+  const beat = round && moment ? beatFor(phase, round, moment) : null;
+  const seatOf = (id: string) => state.players.find((s) => s.id === id);
+  const nameOf = (id: string) => round?.roster.find((p) => p.id === id)?.name ?? seatOf(id)?.name ?? "Someone";
+  const send = (action: MafiaAction, done?: string) => void stage.tell(room.act(action), done);
 
-  const send = async (action: MafiaAction, done: string) => {
-    primeAudio();
-    const r = await room.act(action);
-    setToast(r.ok ? done : r.error.message);
-  };
-  const hostDo = async (fn: () => Promise<Result<Done>>, done: string) => {
-    const r = await fn();
-    setToast(r.ok ? done : r.error.message);
-  };
-
-  const canPick = phase === "night" && alive;
-  const canVote = phase === "vote" && alive && !your?.vote;
+  const picking = night && alive;
+  const haunting = night && your !== null && !alive;
+  const voting = phase === "vote" && alive && !your?.vote;
+  const settled = picking ? your?.pick : haunting ? your?.whisper : phase === "vote" ? your?.vote : null;
+  const chosen = choice?.moment === moment ? choice.id : null;
+  const current = chosen ?? settled ?? null;
   const ballots = phase === "verdict" ? (round?.vote?.result?.ballots ?? []) : [];
-  const countFor = (id: string) => ballots.filter((b) => b.targetId === id).length;
-  const current = canPick ? (chosen ?? your?.pick ?? null) : phase === "vote" ? (chosen ?? your?.vote ?? null) : null;
+  const against = (id: string) => ballots.filter((b) => b.targetId === id).map((b) => nameOf(b.voterId));
 
   const slips: SeatSlip[] = (round?.roster ?? []).map((p) => {
-    const seat = state.players.find((s) => s.id === p.id);
-    const won = phase === "over" && p.role && round?.outcome === sideOf(p.role);
-    const tally = phase === "over" && seat ? ` · ${plural(seat.score, "pt", "pts")}` : "";
+    const seat = seatOf(p.id);
+    const won = over && p.role && round?.outcome === sideOf(p.role);
+    const votes = against(p.id);
+    const notes = [
+      p.role ? ROLE_LABEL[p.role] : null,
+      over && seat ? plural(seat.score, "pt", "pts") : null,
+      votes.length ? `from ${listOf(votes)}` : null,
+      phase === "vote" && round?.vote?.votedBy.includes(p.id) ? "voted" : null,
+    ];
     return {
       id: p.id,
       name: p.name,
@@ -152,92 +141,152 @@ export function MafiaRoomScreen({
       away: seat ? !seat.connected : false,
       out: !p.alive,
       stamp: p.fate ? FATE_LABEL[p.fate] : undefined,
-      note: p.role
-        ? `${ROLE_LABEL[p.role]}${tally}`
-        : phase === "vote" && round?.vote?.votedBy.includes(p.id)
-          ? "voted"
-          : undefined,
-      badge: phase === "over" ? (won ? "+1" : null) : countFor(p.id) ? String(countFor(p.id)) : null,
+      note: notes.filter(Boolean).join(" · ") || undefined,
+      badge: over ? (won ? "+1" : null) : votes.length ? String(votes.length) : null,
       selected: current === p.id,
-      open: p.alive && (canPick || (canVote && p.id !== state.you)),
+      open: p.alive && !stage.cutOff && (picking || haunting || (voting && p.id !== state.you)),
     };
   });
-  if (phase === "vote" || countFor(NO_ONE)) {
+  const abstained = against(NO_ONE);
+  if (phase === "vote" || abstained.length) {
     slips.push({
       id: NO_ONE,
       name: "No one",
       abstain: true,
-      badge: countFor(NO_ONE) ? String(countFor(NO_ONE)) : null,
+      note: abstained.length ? `from ${listOf(abstained)}` : "Nobody goes tonight",
+      badge: abstained.length ? String(abstained.length) : null,
       selected: current === NO_ONE,
-      open: canVote,
+      open: voting && !stage.cutOff,
     });
   }
 
-  const when =
-    phase === "night" ? `Night ${round?.night}` : phase === "over" ? "Game over" : `Day ${round?.night}`;
-  const waiting = round?.waitingOn ?? 0;
-  const ballotsIn = `${round?.vote?.votesIn ?? 0} of ${round?.vote?.total ?? 0} ballots in`;
-  const live = round !== null && phase !== "over";
-  const short = state.players.length < state.minPlayers;
-  const host = nameOf(state.hostId);
+  const breathing = (round?.roster ?? []).filter((p) => p.alive);
+  const allAsleep = breathing.length > 0 && breathing.every((p) => seatOf(p.id)?.connected === false);
+  const asleep = breathing
+    .filter((p) => seatOf(p.id)?.connected === false)
+    .filter((p) => allAsleep || (night && (round?.waitingOn ?? 0) > 0) || (phase === "vote" && !round?.vote?.votedBy.includes(p.id)))
+    .map((p) => p.name);
+  const rescue = night
+    ? {
+        label: "Wake the town",
+        detail: "Picks not made count for nothing.",
+        onClick: () => send({ type: "night:end" }, "Rise and shine"),
+      }
+    : phase === "vote"
+      ? {
+          label: "Close the polls",
+          detail: "Anyone still dithering forfeits their ballot.",
+          onClick: () => send({ type: "vote:close" }, "Polls are closed"),
+        }
+      : phase === "day"
+        ? { label: "Call the vote", detail: "Nobody left awake to argue.", onClick: () => send({ type: "vote:call" }) }
+        : { label: "Bring on the night", detail: "Nobody left awake to argue.", onClick: () => send({ type: "night:fall" }) };
 
-  function band() {
-    if (cutOff) {
-      return (
-        <div className="mb-band relative flex-col px-4 py-3 text-center">
-          <p className="mb-display-sm text-base">{online ? "Reconnecting…" : "No signal"}</p>
-          <p className="mb-caps text-[0.55rem] opacity-70">Your seat and your secret are safe. Hang tight.</p>
-        </div>
-      );
-    }
-    if (lobby || phase === "over") {
-      return isHost ? (
-        <BandButton
-          onClick={() => {
-            primeAudio();
-            void room.start();
-          }}
-          disabled={short}
-          detail={short ? `Round up ${plural(state.minPlayers - state.players.length, "more suspect", "more suspects")}` : undefined}
-        >
-          {lobby ? "Deal the roles" : "Run it back"}
-        </BandButton>
-      ) : (
-        <p className="mb-band mb-display-sm flex-1 py-10 text-2xl">
-          {lobby ? `Waiting for ${host} to deal…` : `Waiting for ${host} to run it back…`}
-        </p>
-      );
-    }
-    if (!your || !alive) {
-      return (
-        <p className="mb-band mb-caps flex-1 py-10 text-center text-xs">
-          {your ? "You're out. Ghosts don't talk." : "Pull up a chair. You're in next game."}
-        </p>
-      );
-    }
+  const ballotsIn = `${round?.vote?.votesIn ?? 0} of ${round?.vote?.total ?? 0} ballots in`;
+
+  function header() {
+    if (!round) return null;
+    const when = night ? `Night ${round.night}` : over ? "Game over" : `Day ${round.night}`;
+    const whisper = round.news?.whisper;
     switch (phase) {
       case "night":
-        return (
-          <BandButton
-            onClick={() => chosen && void send({ type: "night:pick", targetId: chosen }, "Locked. Act natural.")}
-            disabled={!chosen || chosen === your.pick}
-            detail={`${your.pick ? "Locked · " : ""}Waiting on ${plural(waiting, "slowpoke", "slowpokes")}`}
-          >
-            Lock it in
-          </BandButton>
+        return haunting ? (
+          <StageHeader when={when} title="Haunt someone">
+            Point at who you suspect. The living hear the ghosts&apos; favourite in the morning.
+          </StageHeader>
+        ) : (
+          <StageHeader when={when} title={settled ? "Locked in. Act natural" : "Pick someone"}>
+            Everybody picks, every night. What yours does is on your card.
+          </StageHeader>
         );
       case "day":
         return (
-          <BandButton onClick={() => void send({ type: "vote:call" }, "Order in the court")}>
+          <div className="space-y-4">
+            <StageHeader when={when} title="Talk it out">
+              {round.news?.died ? `${nameOf(round.news.died)} is dead and somebody here did it.` : "Nobody died. Make of that what you will."}{" "}
+              Accuse, defend, lie. Then vote.
+            </StageHeader>
+            {whisper ? (
+              <p className="flex items-center gap-3 border-[length:var(--rule-thin)] border-dashed border-current px-3 py-2.5 text-left text-sm font-bold">
+                <Ghost className="size-6 shrink-0" strokeWidth={2.25} aria-hidden />
+                {whisperLine(nameOf(whisper))}
+              </p>
+            ) : null}
+          </div>
+        );
+      case "vote":
+        return (
+          <StageHeader when={when} title="Who goes?">
+            Most votes is out, and their card is turned over. A tie saves everyone.
+          </StageHeader>
+        );
+      default:
+        return beat ? (
+          <StageHeader when={when} title={beat.title}>
+            {beat.line}
+          </StageHeader>
+        ) : null;
+    }
+  }
+
+  function band() {
+    if (stage.cutOff) return <CutOffBand online={stage.online} />;
+    if (!round || over) {
+      return (
+        <StartBand
+          isHost={isHost}
+          host={nameOf(state.hostId)}
+          players={state.players.length}
+          minPlayers={state.minPlayers}
+          first={!round}
+          deal="Deal the roles"
+          again="Run it back"
+          onStart={stage.start}
+        />
+      );
+    }
+    if (!your) return <BandNote detail="You're in next game">Pull up a chair</BandNote>;
+    if (haunting) {
+      const pointed = your.whisper !== null && (!chosen || chosen === your.whisper);
+      return (
+        <BandButton
+          onClick={() => chosen && send({ type: "ghost:whisper", targetId: chosen }, "Boo. They'll hear it in the morning.")}
+          disabled={!chosen || pointed}
+          detail={your.whisper ? `Pointing at ${nameOf(your.whisper)}${pointed ? " · tap to switch" : ""}` : "Ghosts can't talk, but they can point"}
+        >
+          {pointed ? "Haunted" : "Haunt"}
+        </BandButton>
+      );
+    }
+    if (!alive) {
+      return <BandNote detail="You get to haunt someone at nightfall">Ghosts don&apos;t talk</BandNote>;
+    }
+    switch (phase) {
+      case "night": {
+        const waiting = `Waiting on ${plural(round.waitingOn, "slowpoke", "slowpokes")}`;
+        const changed = chosen !== null && chosen !== your.pick;
+        return (
+          <BandButton
+            onClick={() => chosen && send({ type: "night:pick", targetId: chosen }, "Locked. Act natural.")}
+            disabled={!changed}
+            detail={your.pick && !changed ? `${waiting} · tap to switch` : waiting}
+          >
+            {your.pick ? (changed ? "Switch to them" : "Locked in") : "Lock it in"}
+          </BandButton>
+        );
+      }
+      case "day":
+        return (
+          <BandButton onClick={() => send({ type: "vote:call" })} detail="Anyone can call it">
             Put it to a vote
           </BandButton>
         );
       case "vote":
         return your.vote ? (
-          <p className="mb-band mb-caps flex-1 py-10 text-center text-xs">Ballot&apos;s in · {ballotsIn}</p>
+          <BandNote detail={ballotsIn}>You voted {your.vote === NO_ONE ? "for no one" : `out ${nameOf(your.vote)}`}</BandNote>
         ) : (
           <BandButton
-            onClick={() => chosen && void send({ type: "vote:cast", targetId: chosen }, "Ballot's in")}
+            onClick={() => chosen && send({ type: "vote:cast", targetId: chosen }, "Ballot's in")}
             disabled={!chosen}
             detail={ballotsIn}
           >
@@ -246,159 +295,107 @@ export function MafiaRoomScreen({
         );
       case "verdict":
         return (
-          <BandButton onClick={() => void send({ type: "night:fall" }, "Lights out")}>Bring on the night</BandButton>
+          <BandButton onClick={() => send({ type: "night:fall" })} detail="When everyone's done shouting">
+            Bring on the night
+          </BandButton>
         );
       default:
         return null;
     }
   }
 
+  const face = (className?: string) =>
+    your ? (
+    <MafiaCard
+      className={className}
+      your={your}
+      nameOf={nameOf}
+      palette={palette}
+      night={night}
+      fate={round?.roster.find((p) => p.id === state.you)?.fate ?? null}
+    />
+  ) : null;
+
   return (
-    <div {...theme(palette)} className="mb-stage flex h-dvh flex-col">
-      <TapToast message={toast} />
-      <RematchCountdown key={state.startsAt ?? "idle"} startsAt={state.startsAt} palette={NIGHT} />
-      <PhaseCurtain
-        beat={beat && curtain === stage ? { ...beat, id: stage } : null}
+    <>
+      <RoomStage
+        title="Mafia"
         palette={palette}
-        onDone={lift}
-      />
-      <div className="mb-label mb-label-bleed min-h-0 flex-1">
-        <PaletteGrain palette={palette} tone="ink" className="absolute inset-0" />
-        <div
-          {...theme(palette, { flipped: true })}
-          className="mb-label-field relative flex min-h-0 flex-1 flex-col"
-        >
-          <h1 className="sr-only">Mafia</h1>
-          <PageCorners
-            room={state.players}
-            extra={
-              <>
-                <SideDrawer
-                  label="How to play"
-                  icon="?"
-                  title="How to play"
-                  className="mb-square-btn mb-display-sm text-2xl"
-                >
-                  <MafiaRules />
-                </SideDrawer>
-                <SideDrawer
-                  label="Room"
-                  icon={<Settings className="size-5" strokeWidth={2.5} aria-hidden />}
-                  title={`Room ${state.code}`}
-                  className="mb-square-btn"
-                >
-                  {isHost && phase === "night" ? (
-                    <div className="space-y-1.5">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => hostDo(() => room.act({ type: "night:end" }), "Rise and shine")}
-                      >
-                        Wake the town
-                      </Button>
-                      <p className="text-sm opacity-70">
-                        Someone&apos;s phone fell asleep in their pocket? Morning comes without them. Picks
-                        not made count for nothing.
-                      </p>
-                    </div>
-                  ) : null}
-                  {isHost && phase === "vote" ? (
-                    <div className="space-y-1.5">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => hostDo(() => room.act({ type: "vote:close" }), "Polls are closed")}
-                      >
-                        Close the polls
-                      </Button>
-                      <p className="text-sm opacity-70">Anyone still dithering forfeits their ballot.</p>
-                    </div>
-                  ) : null}
-                  {isHost && live ? (
-                    <div className="space-y-1.5">
-                      <Button variant="secondary" size="sm" onClick={() => hostDo(room.abort, "Game called off")}>
-                        Call it off
-                      </Button>
-                      <p className="text-sm opacity-70">Ends this game. Nobody scores, nobody saw anything.</p>
-                    </div>
-                  ) : null}
-                  {isHost && state.players.length > 1 ? (
-                    <div className="space-y-2">
-                      <p className="mb-caps text-sm opacity-60">Show someone the door</p>
-                      <div className="flex flex-wrap gap-2">
-                        {state.players
-                          .filter((p) => p.id !== state.you)
-                          .map((p) => (
-                            <Button
-                              key={p.id}
-                              variant="tertiary"
-                              size="sm"
-                              onClick={() => hostDo(() => room.kick(p.id), `${p.name} has left the building`)}
-                            >
-                              {p.name}
-                            </Button>
-                          ))}
-                      </div>
-                      <p className="text-sm opacity-70">
-                        For someone who has actually gone home. Mid-game they&apos;re out, and everyone sees
-                        what they were.
-                      </p>
-                    </div>
-                  ) : null}
-                  <Button variant="tertiary" size="sm" onClick={room.leave}>
-                    Leave the room
-                  </Button>
-                </SideDrawer>
-              </>
-            }
-          />
-
-          {your && !lobby ? (
-            <YourCard
-              your={your}
-              nameOf={nameOf}
+        players={state.players}
+        startsAt={state.startsAt}
+        toast={stage.toast}
+        beat={beat && moment && curtain.raised ? { ...beat, id: moment } : null}
+        onLift={curtain.lift}
+        rules={<MafiaRules />}
+        menu={
+          <RoomMenu
+            code={state.code}
+            players={state.players}
+            you={state.you}
+            isHost={isHost}
+            live={live}
+            callOff="Ends this game. Nobody scores, nobody saw anything."
+            kickCost="They're out, and everyone sees what they were."
+            leaveCost="You're out, and everyone sees what you were."
+            onAbort={() => void stage.tell(room.abort(), "Game called off")}
+            onKick={(p) => void stage.tell(room.kick(p.id), `${p.name} has left the building`)}
+            onLeave={() => void room.leave()}
+          >
+            {isHost && (night || phase === "vote") ? <MenuAction {...rescue} /> : null}
+          </RoomMenu>
+        }
+        overlay={
+          round && your && !over ? (
+            <HoldToPeek shape="tab" label="Your card" className="absolute right-0 bottom-6 z-20">
+              {face()}
+            </HoldToPeek>
+          ) : null
+        }
+        strip={!stage.cutOff && live ? <SleeperStrip names={asleep} rescue={isHost ? rescue : null} /> : null}
+        band={band()}
+        fieldClassName={round ? "pb-44" : undefined}
+      >
+        {!round ? (
+          <RoomLobby
+            code={state.code}
+            players={state.players}
+            minPlayers={state.minPlayers}
+            maxPlayers={state.maxPlayers}
+            palette={palette}
+            invite={Boolean(room.join)}
+            onToast={stage.setToast}
+          >
+            {state.players.length >= state.minPlayers ? <p className="mb-caps text-sm">{mixLine(state.players.length)}</p> : null}
+          </RoomLobby>
+        ) : (
+          <div className="mx-auto my-auto w-full max-w-md space-y-5">
+            {header()}
+            {over && round.replay ? (
+              <AwardList
+                palette={palette}
+                awards={mafiaAwards(round.roster, round.replay).map((a) => ({ ...a, name: nameOf(a.playerId) }))}
+              />
+            ) : null}
+            <SeatBoard
+              key={moment}
+              slips={slips}
               palette={palette}
-              night={phase === "night"}
-              fate={round?.roster.find((p) => p.id === state.you)?.fate ?? null}
-              className="absolute right-0 bottom-6 z-20"
+              onSelect={(id) => moment && setChoice({ moment, id })}
             />
-          ) : null}
-
-          <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-16 pb-44 sm:px-8">
-            {lobby ? (
-              <RoomLobby
-                code={state.code}
-                players={state.players}
-                minPlayers={state.minPlayers}
-                maxPlayers={state.maxPlayers}
-              >
-                {short ? null : <p className="mb-caps text-sm">{mixLine(state.players.length)}</p>}
-              </RoomLobby>
-            ) : (
-              <div className="mx-auto my-auto w-full max-w-md space-y-5">
-                <header className="space-y-1.5 text-center">
-                  <p className="mb-caps text-[0.55rem] opacity-60">
-                    {when}
-                    {reconnecting ? " · reconnecting" : ""}
-                  </p>
-                  <h2 className="mb-display mb-shadow text-4xl leading-none">{beat?.title}</h2>
-                  <p className="text-sm font-semibold opacity-85">{beat?.line}</p>
-                </header>
-
-                <SeatBoard slips={slips} palette={palette} onSelect={(id) => setChoice({ stage, id })} />
-
-                {phase === "over" && round.replay?.length ? (
-                  <section className="space-y-2 border-t-[length:var(--rule-thin)] border-current pt-3">
-                    <h3 className="mb-display-sm text-xl">The whole sordid story</h3>
-                    <GameReplay records={round.replay} nameOf={nameOf} />
-                  </section>
-                ) : null}
-              </div>
-            )}
+            {over && round.replay?.length ? (
+              <section className="space-y-2 border-t-[length:var(--rule-thin)] border-current pt-3">
+                <h3 className="mb-display-sm text-xl">The whole sordid story</h3>
+                <GameReplay records={round.replay} nameOf={nameOf} />
+              </section>
+            ) : null}
           </div>
-        </div>
-        <div className="relative flex">{band()}</div>
-      </div>
-    </div>
+        )}
+      </RoomStage>
+      {live && your && card.fresh && !curtain.raised ? (
+        <DealScreen name={nameOf(state.you)} palette={palette} onDone={card.done}>
+          {face("w-full")}
+        </DealScreen>
+      ) : null}
+    </>
   );
 }

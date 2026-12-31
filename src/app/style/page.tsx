@@ -1,22 +1,30 @@
 import type { Metadata } from "next";
 import { ArrowLeft, Settings } from "lucide-react";
 import { PageCorners } from "@/components/layout/page-corners";
-import { PickableGridDemo, VotingBoardDemo } from "@/app/style/girgit-demo";
-import { CurtainDemo, NightSeatsDemo, YourCardDemo } from "@/app/style/mafia-demo";
+import { ClueFormDemo, PickableGridDemo, VotingBoardDemo } from "@/app/style/girgit-demo";
+import { CurtainDemo, DealDemo, NightSeatsDemo, YourCardDemo } from "@/app/style/mafia-demo";
 import { RoomScoreboard } from "@/components/scoreboard/room-scoreboard";
-import { HoldToRevealPlace, PlaceCardFace } from "@/components/tiktiki/place-card";
+import { PlaceCardFace } from "@/components/tiktiki/place-card";
 import { PlaceList } from "@/components/tiktiki/place-list";
 import { RoundClock } from "@/components/tiktiki/round-clock";
+import { RoomMenuDemo } from "@/app/style/room-demo";
 import { ToastDemo } from "@/app/style/toast-demo";
 import { Chip, Panel } from "@/components/ui/controls";
 import { CheckboxDemo } from "@/app/style/checkbox-demo";
-import { ClueBoard, type ClueSlip } from "@/components/girgit/clue-board";
+import { ClueBoard, WritingBoard, type ClueSlip } from "@/components/girgit/clue-board";
 import { GirgitGrid } from "@/components/girgit/girgit-grid";
-import { HoldToRevealSecret } from "@/components/girgit/hold-to-reveal-secret";
+import { WordCard } from "@/components/girgit/word-card";
 import { GameReplay } from "@/components/mafia/game-replay";
-import { SeatBoard, type SeatSlip } from "@/components/mafia/seat-board";
+import { SeatBoard, type SeatSlip } from "@/components/room/seat-board";
 import { WavelengthDial } from "@/components/wavelength/wavelength-dial";
+import { AwardList } from "@/components/room/award-list";
+import { HoldToPeek } from "@/components/room/hold-to-peek";
+import { SleeperStrip } from "@/components/room/room-band";
+import { PaperTrail } from "@/components/secret-hitler/paper-trail";
 import { PolicyBoard } from "@/components/secret-hitler/policy-board";
+import { PolicyHand } from "@/components/secret-hitler/policy-hand";
+import { Ticket } from "@/components/secret-hitler/ticket";
+import { QuestionPrompt } from "@/components/tiktiki/question-prompt";
 import { MarqueeBanner } from "@/components/layout/marquee-banner";
 import { Scoreboard } from "@/components/scoreboard/scoreboard";
 import { PaletteGrain } from "@/components/artwork/palette-grain";
@@ -45,7 +53,7 @@ const DEMO_SLIPS: ClueSlip[] = [
   { id: "you", name: "Roho", you: true, clue: "Penalty" },
   { id: "asha", name: "Asha", clue: "Iconic" },
   { id: "bunty", name: "Bunty", clue: null },
-  { id: "chiku", name: "Chiku", clue: null, note: "timed out", dim: true },
+  { id: "chiku", name: "Chiku", clue: null, dim: true },
 ];
 
 const DEMO_SEATS: SeatSlip[] = [
@@ -289,7 +297,11 @@ export default function StylePage() {
                 <p className="mb-caps text-[0.55rem] opacity-70">
                   Clues landing, then the vote
                 </p>
-                <ClueBoard slips={DEMO_SLIPS} />
+                <ClueFormDemo />
+                <WritingBoard
+                  slips={DEMO_SLIPS.map((s) => ({ id: s.id, name: s.name, written: Boolean(s.clue), away: false }))}
+                />
+                <ClueBoard slips={DEMO_SLIPS} palette={paletteById("jungle")} />
                 <VotingBoardDemo
                   slips={DEMO_SLIPS.map((s, i) => ({
                     ...s,
@@ -302,6 +314,7 @@ export default function StylePage() {
               <div className="space-y-2 p-1">
                 <p className="mb-caps text-[0.55rem] opacity-70">The reveal</p>
                 <ClueBoard
+                  palette={paletteById("jungle")}
                   slips={DEMO_SLIPS.map((s, i) => ({
                     ...s,
                     clue: s.clue ?? "Loud",
@@ -313,30 +326,29 @@ export default function StylePage() {
                 />
                 <p className="text-[0.65rem] opacity-70">
                   Outlined, never filled, so a clue never reads as one of the
-                  sixteen words. Dashed until it lands.
+                  sixteen words. A name turns solid once its clue is in.
                 </p>
               </div>
             </div>
           </div>
         </Row>
 
-        <Row title="Girgit — hold to reveal. Identical shape for both roles">
+        <Row title="Girgit — the word card. Identical frame for both roles">
           <div className="grid gap-4 sm:grid-cols-2">
             <div {...theme("jungle")} className="mb-label p-3">
               <div className="p-2">
-                <HoldToRevealSecret word="Boarding pass" isGirgit={false} />
+                <WordCard word="Boarding pass" palette={paletteById("jungle")} className="w-full" />
               </div>
             </div>
             <div {...theme("jungle")} className="mb-label p-3">
               <div className="p-2">
-                <HoldToRevealSecret word={null} isGirgit />
+                <WordCard word={null} palette={paletteById("jungle")} className="w-full" />
               </div>
             </div>
           </div>
           <p className="text-sm opacity-75">
-            Hold either one. The word and the Girgit line land in the same fixed
-            slot, at the same size — so a neighbour watching someone press and
-            hold learns nothing from the shape of what appears.
+            Shown only while held. Both land in the same frame, in the same ink, so a
+            neighbour watching someone press and hold learns nothing from what appears.
           </p>
         </Row>
         <Row title="Mafia — the seats. The same for every role at night">
@@ -381,6 +393,20 @@ export default function StylePage() {
           </p>
         </Row>
 
+        <Row title="The deal — one face-down card, held to turn over, before the game asks anything">
+          <DealDemo />
+        </Row>
+
+        <Row title="Room — whose phone is asleep, and the host's way round them">
+          <div {...theme("cobalt")} className="max-w-md">
+            <SleeperStrip names={["Chiku"]} rescue={null} />
+          </div>
+        </Row>
+
+        <Row title="Room menu — leaving, removing and calling off all ask first">
+          <RoomMenuDemo />
+        </Row>
+
         <Row title="Mafia — your card. One button and one frame for every role">
           <div className="grid gap-4 sm:grid-cols-2">
             <div {...theme("cobalt", { flipped: true })} className="mb-label p-3">
@@ -416,6 +442,7 @@ export default function StylePage() {
                   save: "asha",
                   died: "chiku",
                   suspicions: [{ voterId: "you", targetId: "bunty" }],
+                  whisper: null,
                 },
                 {
                   kind: "vote",
@@ -444,7 +471,12 @@ export default function StylePage() {
 
         <Row title="Tiktiki — hold to peek, the one button in the middle of the play surface">
           <div {...theme("neon", { flipped: true })} className="mb-label p-6">
-            <HoldToRevealPlace face="laboratory" palette={paletteById("neon")} />
+            <HoldToPeek shape="card" label="Hold to peek" className="mx-auto">
+              <PlaceCardFace face="laboratory" palette={paletteById("neon")} className="w-[min(20rem,82vw)]" />
+            </HoldToPeek>
+            <div className="mt-6">
+              <QuestionPrompt />
+            </div>
           </div>
         </Row>
 
@@ -510,6 +542,52 @@ export default function StylePage() {
                 />
               </div>
             ))}
+          </div>
+        </Row>
+
+        <Row title="Secret Hitler — the government, the hand, and the paper trail">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div {...theme("ballot", { flipped: true })} className="p-3">
+              <Ticket president="Asha" chancellor="Bunty" elected={false} palette={paletteById("ballot")} />
+            </div>
+            <div {...theme("ballot", { flipped: true })} className="p-3">
+              <PolicyHand policies={["fascist", "liberal", "fascist"]} note="Left is drawn first." />
+            </div>
+            <div {...theme("ballot", { flipped: true })} className="p-3">
+              <PaperTrail
+                nameOf={(id) => DEMO_NAMES[id] ?? "Someone"}
+                terms={[
+                  {
+                    president: "asha",
+                    chancellor: "bunty",
+                    passed: true,
+                    ballots: [
+                      { voterId: "asha", ja: true },
+                      { voterId: "bunty", ja: true },
+                      { voterId: "you", ja: false },
+                    ],
+                    policy: "fascist",
+                    chaos: null,
+                    vetoed: false,
+                    drawn: ["fascist", "liberal", "fascist"],
+                    handed: ["fascist", "liberal"],
+                    covered: [],
+                  },
+                ]}
+              />
+            </div>
+          </div>
+        </Row>
+
+        <Row title="Awards — the end of a game, read off its replay">
+          <div {...theme("cherry", { flipped: true })} className="max-w-md p-3">
+            <AwardList
+              palette={paletteById("cherry")}
+              awards={[
+                { title: "Bloodhound", name: "Asha", why: "Fingered the Mafia 3 times." },
+                { title: "Town menace", name: "Bunty", why: "Voted against 2 innocents." },
+              ]}
+            />
           </div>
         </Row>
 

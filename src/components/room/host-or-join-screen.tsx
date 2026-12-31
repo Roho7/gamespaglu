@@ -15,7 +15,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useInviteCode } from "@/lib/hooks/use-invite-code";
 import { useOnline } from "@/lib/hooks/use-online";
+import { usePersisted } from "@/lib/hooks/use-persisted";
 import { paletteById, theme, type PaletteId } from "@/lib/palettes";
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH, type Err } from "@shared/protocol";
 
@@ -33,7 +35,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 /**
  * A room game's front door: a briefing in tabs, then Host or Join in the band. Each opens
  * a dialog asking only for what that door needs, and the room screen takes over once the server
- * seats you. Under a disabled button, a line names what is missing.
+ * seats you. Under a disabled button, a line names what is missing. An invite link opens Join with
+ * its code filled in, and a phone remembers the last name it played under.
  */
 export function HostOrJoinScreen({
   title,
@@ -44,7 +47,6 @@ export function HostOrJoinScreen({
   onJoin,
   busy,
   error,
-  invite,
 }: {
   title: string;
   palette: PaletteId;
@@ -55,12 +57,13 @@ export function HostOrJoinScreen({
   onJoin?: (name: string, code: string) => void;
   busy: boolean;
   error: Err | null;
-  /** A room code from an invite link, which opens Join with the code filled in. */
-  invite?: string | null;
 }) {
   const palette = paletteById(paletteId);
   const [picked, setDoor] = useState<Door | null | undefined>(undefined);
-  const [name, setName] = useState("");
+  const [lastName, rememberName] = usePersisted<string>("rooms:name", "");
+  const [typedName, setName] = useState<string | null>(null);
+  const name = typedName ?? lastName;
+  const invite = useInviteCode();
   const [typed, setCode] = useState<string | null>(null);
   const door = picked === undefined ? (invite && onJoin ? "join" : null) : picked;
   const code = typed ?? invite ?? "";
@@ -85,6 +88,7 @@ export function HostOrJoinScreen({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (missing) return;
+    rememberName(name.trim());
     if (door === "host") onCreate(name);
     else onJoin?.(name, code);
   };
@@ -142,7 +146,7 @@ export function HostOrJoinScreen({
             <DialogDescription>
               {door === "join"
                 ? "Ask the host for the code on their screen."
-                : "You get a code to read out to the table."}
+                : "You get a code to read out, and a link to send."}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={submit} className="relative space-y-4">
