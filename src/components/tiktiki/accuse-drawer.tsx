@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { BandButton } from "@/components/layout/band-button";
-import { SeatBoard, type SeatSlip } from "@/components/mafia/seat-board";
+import { BandNote } from "@/components/room/room-band";
+import { SeatBoard, type SeatSlip } from "@/components/room/seat-board";
 import { StitchBorder } from "@/components/stitch/stitch-border";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import type { Palette } from "@/lib/palettes";
@@ -28,9 +29,7 @@ export function AccuseDrawer({
 
   if (used) {
     return (
-      <BandButton onClick={() => undefined} disabled detail="You've had your shot. Let someone else point fingers.">
-        Accuse
-      </BandButton>
+      <BandNote detail="One accusation a round, and yours is spent">Let someone else point fingers</BandNote>
     );
   }
 

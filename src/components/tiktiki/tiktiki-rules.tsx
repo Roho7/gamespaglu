@@ -11,8 +11,8 @@ export function TiktikiRules() {
         <li>2. Take turns asking anyone a question about the place. Whoever answers asks next. No asking back.</li>
         <li>3. Too vague and you look like the Tiktiki. Too obvious and the Tiktiki works out where you are.</li>
         <li>4. Think you&apos;ve spotted them? Accuse. Everyone else votes, and it has to be unanimous.</li>
-        <li>5. However the round ends, the Tiktiki gets one guess at the place.</li>
-        <li>6. Catch them and they guess wrong, the table scores. Anything else, the lizard does.</li>
+        <li>5. Then the Tiktiki gets one guess at the place. Catch them and they miss, the table scores.</li>
+        <li>6. Feeling brave, Tiktiki? Call the place mid-round from the map button. Right is the biggest score in the game.</li>
       </ol>
       <Link href="/how-to-play/tiktiki" className="block font-bold underline decoration-2">
         Full rules <ArrowRight className="inline size-[1em] align-[-0.125em]" strokeWidth={3} aria-hidden />
@@ -28,6 +28,8 @@ export function ScoreTable() {
     ["Caught, right guess", String(TIKTIKI_BASE_SCORE.caught + SCORE_RIGHT_GUESS), "0"],
     ["Clock runs out", `${TIKTIKI_BASE_SCORE.clock}, or ${TIKTIKI_BASE_SCORE.clock + SCORE_RIGHT_GUESS}`, "0"],
     ["Innocent convicted", `${TIKTIKI_BASE_SCORE.framed}, or ${TIKTIKI_BASE_SCORE.framed + SCORE_RIGHT_GUESS}`, "0"],
+    ["Blew their cover", `${TIKTIKI_BASE_SCORE.bold + SCORE_RIGHT_GUESS}, or 0 if wrong`, `${SCORE_TOWN} each if wrong`],
+    ["Tiktiki left", "0", `${SCORE_TOWN} each`],
   ];
   return (
     <div className="flex flex-col gap-[0.85em]">
@@ -49,7 +51,7 @@ export function ScoreTable() {
           ))}
         </tbody>
       </table>
-      <p className="opacity-80">The bigger number is for naming the place on the guess.</p>
+      <p className="opacity-80">Where there are two numbers, the bigger one is for naming the place.</p>
     </div>
   );
 }
