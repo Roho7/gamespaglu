@@ -1,0 +1,488 @@
+{
+  "game": "secret-hitler",
+  "title": "How to play Secret Hitler",
+  "route": "/secret-hitler",
+  "palette": {
+    "base": "#F2A93B",
+    "highlight": "#FFF1D6",
+    "secondary": "#A3201B",
+    "primary": "#2B1A14",
+    "shadow": "#140C09"
+  },
+  "sectionLabels": {
+    "rounds": "twists & powers"
+  },
+  "lines": [
+    {
+      "id": "intro-1",
+      "section": "intro",
+      "subject": "hook",
+      "text": "One of your friends is secretly Hitler. And somebody else at this table already knows who.",
+      "scene": {
+        "shot": "home"
+      },
+      "estimateSec": 6.6
+    },
+    {
+      "id": "setup-1",
+      "section": "setup",
+      "subject": "table",
+      "text": "You need five to ten people, with a phone each. Tonight there are seven of us.",
+      "scene": {
+        "shot": "lobby",
+        "graphic": {
+          "type": "stat",
+          "icon": "players",
+          "value": "5-10",
+          "label": "players, a phone each"
+        }
+      },
+      "estimateSec": 6.6
+    },
+    {
+      "id": "setup-2",
+      "section": "setup",
+      "subject": "roles",
+      "text": "Everyone gets a secret role. Have a look, and whatever it says, don't react.",
+      "scene": {
+        "shot": "deal-asha",
+        "cues": [
+          {
+            "word": 9,
+            "shot": "role-asha"
+          }
+        ]
+      },
+      "estimateSec": 5.8
+    },
+    {
+      "id": "setup-3",
+      "section": "setup",
+      "subject": "roles",
+      "text": "Asha's a Liberal. So are most of us, but none of us know that about each other.",
+      "scene": {
+        "shot": "role-asha",
+        "zooms": [
+          {
+            "focus": "card-asha",
+            "until": 2
+          }
+        ]
+      },
+      "estimateSec": 7.0
+    },
+    {
+      "id": "setup-4",
+      "section": "setup",
+      "subject": "roles",
+      "text": "Kiko, though, is a Fascist. He knows who the other one is, and he knows Ben is Hitler.",
+      "scene": {
+        "shot": "deal-kiko",
+        "cues": [
+          {
+            "word": 2,
+            "shot": "role-kiko"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "knows-kiko",
+            "word": 5
+          }
+        ]
+      },
+      "estimateSec": 7.4
+    },
+    {
+      "id": "setup-5",
+      "section": "setup",
+      "subject": "roles",
+      "text": "Ben doesn't know who's on his side. If there were only five or six of us, he'd get told.",
+      "scene": {
+        "shot": "role-ben",
+        "zooms": [
+          {
+            "focus": "knows-ben",
+            "until": 6
+          }
+        ]
+      },
+      "estimateSec": 7.8
+    },
+    {
+      "id": "goal-1",
+      "section": "setup",
+      "subject": "goal",
+      "text": "The Liberals want five Liberal policies on the board. The Fascists want six of theirs.",
+      "scene": {
+        "shot": "board",
+        "graphic": {
+          "type": "list",
+          "items": [
+            {
+              "icon": "liberal",
+              "value": "5",
+              "label": "Liberal policies"
+            },
+            {
+              "icon": "fascist",
+              "value": "6",
+              "label": "Fascist policies"
+            }
+          ]
+        }
+      },
+      "estimateSec": 6.2
+    },
+    {
+      "id": "play-1",
+      "section": "gameplay",
+      "subject": "elect",
+      "text": "Asha's the first President, so she picks a Chancellor. She goes with Kiko. He's got a very trustworthy face.",
+      "scene": {
+        "shot": "nominate",
+        "cues": [
+          {
+            "word": 9,
+            "shot": "nominee"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "seat-kiko",
+            "word": 9
+          }
+        ]
+      },
+      "estimateSec": 7.8
+    },
+    {
+      "id": "play-2",
+      "section": "gameplay",
+      "subject": "elect",
+      "text": "Then everybody votes on the pair of them. Ja is yes, Nein is no, and all the votes flip at once, so there's no hiding.",
+      "scene": {
+        "shot": "vote",
+        "cues": [
+          {
+            "word": 15,
+            "shot": "flip"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "ballot",
+            "word": 8,
+            "until": 13
+          }
+        ]
+      },
+      "estimateSec": 10.2
+    },
+    {
+      "id": "play-3",
+      "section": "gameplay",
+      "subject": "policy",
+      "text": "They're in. Asha draws three policies. Two Fascist, one Liberal. She bins a Fascist one and passes the rest along, and nobody's allowed to say a word.",
+      "scene": {
+        "shot": "elected",
+        "cues": [
+          {
+            "word": 2,
+            "shot": "draw"
+          },
+          {
+            "word": 11,
+            "shot": "bin"
+          },
+          {
+            "word": 21,
+            "shot": "hush"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "hand",
+            "word": 6,
+            "until": 9
+          }
+        ]
+      },
+      "estimateSec": 11.0
+    },
+    {
+      "id": "play-4",
+      "section": "gameplay",
+      "subject": "policy",
+      "text": "So now Kiko has one of each. And Kiko, such a nice guy, picks the Fascist one.",
+      "scene": {
+        "shot": "pair",
+        "cues": [
+          {
+            "word": 13,
+            "shot": "betray"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "pair",
+            "word": 4,
+            "until": 6
+          }
+        ]
+      },
+      "estimateSec": 7.0
+    },
+    {
+      "id": "play-5",
+      "section": "gameplay",
+      "subject": "lie",
+      "text": "Then he looks up and says, sorry everyone, Asha gave me two Fascists.",
+      "scene": {
+        "shot": "lie",
+        "zooms": [
+          {
+            "focus": "fascist-one",
+            "until": 5
+          }
+        ]
+      },
+      "estimateSec": 5.4
+    },
+    {
+      "id": "play-6",
+      "section": "gameplay",
+      "subject": "lie",
+      "text": "Asha knows that's a lie. But nobody else ever sees the binned cards, so it's her word against his. And honestly, that argument is the whole game.",
+      "scene": {
+        "shot": "argue",
+        "zooms": [
+          {
+            "focus": "trail",
+            "word": 5,
+            "until": 18
+          }
+        ]
+      },
+      "estimateSec": 11.0
+    },
+    {
+      "id": "twist-1",
+      "section": "rounds",
+      "subject": "limits",
+      "text": "Next round, Ben is President. And he can't pick Asha or Kiko, because they've just had their turn.",
+      "scene": {
+        "shot": "limits",
+        "zooms": [
+          {
+            "focus": "just-served",
+            "word": 6
+          }
+        ]
+      },
+      "estimateSec": 7.4
+    },
+    {
+      "id": "twist-2",
+      "section": "rounds",
+      "subject": "chaos",
+      "text": "If the table votes Nein, the next person gets a go. But if that happens three times in a row, the top policy goes up on its own.",
+      "scene": {
+        "shot": "nein",
+        "cues": [
+          {
+            "word": 11,
+            "shot": "tracker"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "tracker",
+            "word": 15
+          }
+        ]
+      },
+      "estimateSec": 11.4
+    },
+    {
+      "id": "twist-3",
+      "section": "rounds",
+      "subject": "powers",
+      "text": "Some Fascist policies hand the President a power. Meera gets to see somebody's party card. She picks Kiko, sees Fascist, and tells everyone. Kiko says she's making it up. Of course he does.",
+      "scene": {
+        "shot": "powers",
+        "cues": [
+          {
+            "word": 8,
+            "shot": "investigate"
+          },
+          {
+            "word": 18,
+            "shot": "party-card"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "powers",
+            "until": 7
+          },
+          {
+            "focus": "party-card",
+            "word": 18,
+            "until": 22
+          }
+        ]
+      },
+      "estimateSec": 13.4
+    },
+    {
+      "id": "twist-4",
+      "section": "rounds",
+      "subject": "powers",
+      "text": "Zoya gets to pick the next President, and she goes with Asha. In a smaller game, you'd peek at the next three policies instead.",
+      "scene": {
+        "shot": "appoint",
+        "cues": [
+          {
+            "word": 12,
+            "shot": "peek"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "peek",
+            "word": 17
+          }
+        ]
+      },
+      "estimateSec": 9.8
+    },
+    {
+      "id": "twist-5",
+      "section": "rounds",
+      "subject": "danger",
+      "text": "Now there are three Fascist policies up, and this is where it gets scary. If Hitler gets elected Chancellor now, the Fascists win on the spot.",
+      "scene": {
+        "shot": "danger",
+        "cues": [
+          {
+            "word": 20,
+            "shot": "hitler-elected"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "danger",
+            "word": 3,
+            "until": 13
+          }
+        ]
+      },
+      "estimateSec": 10.6
+    },
+    {
+      "id": "twist-6",
+      "section": "rounds",
+      "subject": "gun",
+      "text": "On the fourth one, the President has to shoot somebody. Yes, really. And Asha's been thinking about how reasonable Ben's been all night.",
+      "scene": {
+        "shot": "gun",
+        "cues": [
+          {
+            "word": 12,
+            "shot": "aim"
+          }
+        ],
+        "zooms": [
+          {
+            "focus": "seat-ben",
+            "word": 17
+          }
+        ]
+      },
+      "estimateSec": 9.4
+    },
+    {
+      "id": "win-1",
+      "section": "winning",
+      "subject": "win",
+      "text": "So she shoots Ben. And Ben was Hitler. The Liberals win!",
+      "scene": {
+        "shot": "trigger",
+        "cues": [
+          {
+            "word": 4,
+            "shot": "shoot"
+          }
+        ]
+      },
+      "estimateSec": 4.6
+    },
+    {
+      "id": "win-2",
+      "section": "winning",
+      "subject": "win-recap",
+      "text": "So each side has two ways to win. Liberals pass five policies, or shoot Hitler. Fascists pass six, or get Hitler elected.",
+      "scene": {
+        "shot": "won",
+        "graphic": {
+          "type": "list",
+          "items": [
+            {
+              "icon": "liberal",
+              "value": "5 Liberal",
+              "label": "policies, Liberals win"
+            },
+            {
+              "icon": "shoot",
+              "value": "Hitler shot",
+              "label": "Liberals win"
+            },
+            {
+              "icon": "fascist",
+              "value": "6 Fascist",
+              "label": "policies, Fascists win"
+            },
+            {
+              "icon": "vote",
+              "value": "Hitler in",
+              "label": "as Chancellor, Fascists win"
+            }
+          ]
+        }
+      },
+      "estimateSec": 9.0
+    },
+    {
+      "id": "win-3",
+      "section": "winning",
+      "subject": "truth",
+      "text": "And once it's over, the app shows you what everyone was really holding. There it is. Asha gave him one of each.",
+      "scene": {
+        "shot": "confess",
+        "zooms": [
+          {
+            "focus": "truth",
+            "word": 13
+          }
+        ]
+      },
+      "estimateSec": 9.0
+    },
+    {
+      "id": "win-4",
+      "section": "winning",
+      "subject": "truth",
+      "text": "Kiko, we need to talk.",
+      "scene": {
+        "shot": "again",
+        "zooms": [
+          {
+            "focus": "truth"
+          }
+        ]
+      },
+      "estimateSec": 2.2
+    }
+  ]
+}

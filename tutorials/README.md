@@ -14,6 +14,12 @@ Setup: `cd tutorials && npm ci && npx playwright install chromium`. Needs `ffmpe
 
 1. Create `tutorials/<game>/script.md` (readable script) and `tutorials/<game>/dialogue.json` (the spoken lines, schema below).
 2. Write `tutorials/capture/<game>.ts` with a default export `(rec: Recording) => Promise<void>` that drives the real app. Call `rec.mark("<shot>")` at the start of each moment, then `rec.dwell(sec)` so the footage has stillness. A PNG per shot is saved halfway through the next dwell. Call `rec.focus("<name>", locator)` while a part of the screen a line will zoom to is on screen: it stores the box of the element's content (its text, not its padding or border) for `scene.zooms`. Point it at the text span inside a button, not the button. Use `tutorials/capture/wavelength.ts` and `tutorials/capture/who-am-i.ts` as models.
+   For a room game, where every player needs a phone, film it through `capture/table.ts`: `Table.dealUntil` seats socket players and deals rooms until the roles fit the script, players act through `table.player(name).act(...)`, and `table.film(page, url, name)` puts the camera in any seat. Model: `capture/secret-hitler.ts`. Shots can be recorded in any order; the dialogue picks them by name. Run the game server too, and pass its address to capture as `GAME_SERVER_URL`:
+
+   ```
+   cd server && ROOM_STORE=memory PORT=8091 ALLOWED_ORIGINS=http://localhost:3107 npm run dev
+   NEXT_PUBLIC_GAME_SERVER_URL=http://localhost:8091 npx next build && npx next start -p 3107
+   ```
 3. Run the stages, each as `npm run <stage> -- <game>`:
 
 | Stage | Command | Output |
@@ -26,6 +32,8 @@ Setup: `cd tutorials && npm ci && npx playwright install chromium`. Needs `ffmpe
 | typecheck / lint | `npm run typecheck`, `npm run lint`, `npm run lint:fix` | |
 
 Capture needs the app running. Use a production build (`npm run build && npm start` at the repo root): the dev server paints its overlay and "Compiling" badge into the footage. Capture seeds `Math.random` (mulberry32) so the dealt cards repeat.
+
+If render fails with `browser has disconnected`, Remotion's downloaded browser is crashing: set `BROWSER_EXECUTABLE` to Playwright's `chrome-headless-shell` (under `~/Library/Caches/ms-playwright` on macOS).
 
 The viewport is 432x768 CSS px at device scale 2.5, so the screen is exactly 1080x1920 (9:16) and fills the video with no crop. Playwright's `recordVideo` only records at viewport resolution, so capture uses CDP `Page.startScreencast` (jpeg quality 90, 1080x1920, every frame), keeps each frame's `metadata.timestamp`, sorts frames by it (Chromium occasionally delivers them out of order), and encodes `footage.mp4` at constant 30 fps with ffmpeg concat using the real frame durations. Marker times are seconds since recording start on the same clock. `rec.dwell(sec)` also records where that shot's last dwell ended (`ends`), so a shot never plays into the unmarked setup before the next one.
 

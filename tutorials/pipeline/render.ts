@@ -14,6 +14,8 @@ const ffprobe = (file: string, entries: string, stream?: string) =>
     { encoding: "utf8" },
   ).trim();
 
+const browserExecutable = process.env.BROWSER_EXECUTABLE;
+
 async function main() {
   const game = gameFromArgv();
   const dir = gameDir(game);
@@ -24,12 +26,13 @@ async function main() {
     entryPoint: join(TUTORIALS_DIR, "remotion/index.ts"),
     publicDir: dir,
   });
-  const composition = await selectComposition({ serveUrl, id: "Tutorial", inputProps: { data: null } });
+  const composition = await selectComposition({ serveUrl, browserExecutable, id: "Tutorial", inputProps: { data: null } });
 
   let shown = -1;
   const output = join(outDir, `${game}-tutorial.mp4`);
   const rendered = join(outDir, "rendered.mp4");
   await renderMedia({
+    browserExecutable,
     composition,
     serveUrl,
     codec: "h264",
