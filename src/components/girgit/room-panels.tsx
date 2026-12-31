@@ -12,15 +12,15 @@ export function GirgitRules() {
       <ol className="flex flex-col gap-[0.65em] font-medium">
         <li>1. Everyone sees the same 16 words and the theme.</li>
         <li>
-          2. Everyone can see which word is the secret one — except the Girgit,
+          2. Everyone can see which word is the secret one, except the Girgit,
           who only knows they are the Girgit.
         </li>
         <li>
-          3. Hold the button to check your word. Don&apos;t let your neighbour
-          see it.
+          3. Hold the button to see your word. Don&apos;t let your neighbour
+          look.
         </li>
         <li>
-          4. Everyone writes one clue. They land on the table as they come.
+          4. Everyone writes one clue, face down. They all turn over together.
         </li>
         <li>5. Argue. Out loud. Then vote.</li>
         <li>

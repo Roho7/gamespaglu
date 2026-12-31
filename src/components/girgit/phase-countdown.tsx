@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { tick } from "@/lib/sound-and-haptics";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,10 +36,14 @@ export function PhaseCountdown({
   const fraction = Math.max(0, Math.min(1, msLeft / (totalSeconds * 1000)));
   const urgent = msLeft <= 10_000;
 
+  useEffect(() => {
+    if (seconds > 0 && seconds <= 5) tick();
+  }, [seconds]);
+
   return (
     <div className="w-full space-y-1">
       <div className="flex items-baseline justify-between">
-        <span className="mb-caps text-[0.55rem] opacity-70">{label}</span>
+        <span className="mb-caps text-sm opacity-70">{label}</span>
         <span
           className={cn(
             "mb-display-sm tabular-nums transition-transform",
