@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { ArrowLeft, Settings } from "lucide-react";
 import { PageCorners } from "@/components/layout/page-corners";
-import { PickableGridDemo, VotingBoardDemo } from "@/app/style/girgit-demo";
+import { ClueFormDemo, PickableGridDemo, VotingBoardDemo } from "@/app/style/girgit-demo";
 import { CurtainDemo, DealDemo, NightSeatsDemo, YourCardDemo } from "@/app/style/mafia-demo";
 import { RoomScoreboard } from "@/components/scoreboard/room-scoreboard";
 import { PlaceCardFace } from "@/components/tiktiki/place-card";
 import { PlaceList } from "@/components/tiktiki/place-list";
 import { RoundClock } from "@/components/tiktiki/round-clock";
+import { RoomMenuDemo } from "@/app/style/room-demo";
 import { ToastDemo } from "@/app/style/toast-demo";
 import { Chip, Panel } from "@/components/ui/controls";
 import { CheckboxDemo } from "@/app/style/checkbox-demo";
@@ -296,6 +297,7 @@ export default function StylePage() {
                 <p className="mb-caps text-[0.55rem] opacity-70">
                   Clues landing, then the vote
                 </p>
+                <ClueFormDemo />
                 <WritingBoard
                   slips={DEMO_SLIPS.map((s) => ({ id: s.id, name: s.name, written: Boolean(s.clue), away: false }))}
                 />
@@ -399,6 +401,10 @@ export default function StylePage() {
           <div {...theme("cobalt")} className="max-w-md">
             <SleeperStrip names={["Chiku"]} rescue={null} />
           </div>
+        </Row>
+
+        <Row title="Room menu — leaving, removing and calling off all ask first">
+          <RoomMenuDemo />
         </Row>
 
         <Row title="Mafia — your card. One button and one frame for every role">
@@ -565,6 +571,7 @@ export default function StylePage() {
                     vetoed: false,
                     drawn: ["fascist", "liberal", "fascist"],
                     handed: ["fascist", "liberal"],
+                    covered: [],
                   },
                 ]}
               />

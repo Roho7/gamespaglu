@@ -56,7 +56,6 @@ const cardFor = (role: "mafia" | "doctor" | "dead", className?: string) => {
   );
 };
 
-/** The card for two different roles: the same button, the same frame. */
 export function YourCardDemo({ role }: { role: "mafia" | "doctor" | "dead" }) {
   return (
     <HoldToPeek shape="tab" label="Your card">
@@ -65,7 +64,6 @@ export function YourCardDemo({ role }: { role: "mafia" | "doctor" | "dead" }) {
   );
 }
 
-/** The deal: one card to turn over before the game starts. */
 export function DealDemo() {
   const [dealt, setDealt] = useState(false);
   return (

@@ -89,7 +89,10 @@ function beatFor(phase: TiktikiRoom["phase"], round: TiktikiPublicRound, seed: s
             ballots,
             cue: dayBreaks,
           }
-        : { ...tiktikiBeats.deal(seed, nameOf(round.firstAskerId)), cue: dayBreaks };
+        : {
+            ...(round.accusers.length ? tiktikiBeats.bolted(seed) : tiktikiBeats.deal(seed, nameOf(round.firstAskerId))),
+            cue: dayBreaks,
+          };
     case "accusation":
       return trial
         ? { ...tiktikiBeats.trial(seed, nameOf(trial.accuserId), accused), faces: [{ name: accused, stamp: "Accused" }], cue: gavel }
@@ -288,7 +291,7 @@ export function TiktikiRoomScreen({
           <div className="mx-auto my-auto flex w-full max-w-md flex-col items-center gap-6">
             <RoundClock deadlineAt={round.deadlineAt} msLeft={round.msLeft} roundMs={round.roundMs} />
             <MarqueeBanner
-              headline={trial ? "Back to the questions" : `${nameOf(round.firstAskerId)} asks first`}
+              headline={round.accusers.length ? "Back to the questions" : `${nameOf(round.firstAskerId)} asks first`}
               detail={ASK_RULE}
               className="w-full"
             />

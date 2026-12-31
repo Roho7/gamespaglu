@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 
-/** Past this, a word only fits a quarter of a phone in the smaller size. */
 const LONG_WORD = 9;
 
 /**

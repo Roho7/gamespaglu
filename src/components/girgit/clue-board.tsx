@@ -59,10 +59,8 @@ export function WritingBoard({
 }
 
 /**
- * The clues, one slip per player, two to a row so ten players still fit under the grid. They turn
- * over in order when the clues close. Slips are outlined where word tiles are filled, so a clue
- * never reads as one of the sixteen words. During the vote they become tap targets and take the
- * loud rule and hard shadow every tappable thing on the play surface has.
+ * The clues, one slip per player. Slips are outlined where word tiles are filled, so a clue never
+ * reads as one of the sixteen words.
  */
 export function ClueBoard({
   slips,
@@ -71,7 +69,6 @@ export function ClueBoard({
   disabledIds = [],
 }: {
   slips: ClueSlip[];
-  /** The screen's palette, which the faces are printed in. */
   palette: Palette;
   /** When present, slips become tap targets. */
   onSelect?: (playerId: string) => void;

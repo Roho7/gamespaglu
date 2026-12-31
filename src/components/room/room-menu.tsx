@@ -6,7 +6,6 @@ import { SideDrawer } from "@/components/layout/side-drawer";
 import { Button } from "@/components/ui/button";
 import type { PublicPlayer } from "@shared/protocol";
 
-/** A button that asks once before it does something the table can't take back. */
 export function ConfirmButton({
   children,
   ask,
@@ -49,7 +48,6 @@ export function ConfirmButton({
   );
 }
 
-/** One host power in the room drawer: the button, and what it does to everyone. */
 export function MenuAction({ label, detail, onClick }: { label: string; detail: string; onClick: () => void }) {
   return (
     <div className="space-y-1.5">
@@ -61,10 +59,7 @@ export function MenuAction({ label, detail, onClick }: { label: string; detail: 
   );
 }
 
-/**
- * The gear drawer every room game shares: the game's own settings, then ending the round, showing
- * someone the door, and leaving. Anything that would cost the table a game asks first.
- */
+/** The gear drawer every room game shares. Anything that would cost the table a game asks first. */
 export function RoomMenu({
   code,
   players,
@@ -83,7 +78,6 @@ export function RoomMenu({
   players: PublicPlayer[];
   you: string;
   isHost: boolean;
-  /** A game is running, so ending it or walking out costs something. */
   live: boolean;
   callOff: string;
   /** What removing someone does to a running game. */

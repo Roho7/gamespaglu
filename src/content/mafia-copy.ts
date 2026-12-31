@@ -132,7 +132,6 @@ export const ROLE_PAST: Record<MafiaRole, string> = {
   villager: "You were a Villager.",
 };
 
-/** What the ghosts sent back, read out with the morning news. */
 export const whisperLine = (name: string) => `A cold draught. The ghosts are pointing at ${name}.`;
 
 /** The one mechanical instruction on the card at night, the same for every role. */

@@ -2,7 +2,7 @@
 
 import { Eye, Search, Skull, Stamp, Trophy, UserRoundPlus, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { PARTY_PALETTE } from "@/components/secret-hitler/role-card";
+import { PARTY_PALETTE } from "@/components/secret-hitler/party-palette";
 import { POLICY_LABEL, POWER_LABEL, POWER_NEXT } from "@/content/secret-hitler-copy";
 import { theme } from "@/lib/palettes";
 import { cn } from "@/lib/utils";
@@ -77,7 +77,6 @@ function Track({
   );
 }
 
-/** The two policy tracks, the failed-election count and the deck, small enough to sit above the seats. */
 export function PolicyBoard({
   board,
   liberal,

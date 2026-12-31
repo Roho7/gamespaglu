@@ -22,14 +22,12 @@ export type SeatSlip = {
 
 const TILT = ["-rotate-[0.6deg]", "rotate-[0.5deg]", "rotate-[0.3deg]", "-rotate-[0.4deg]"];
 
-/** Everyone at the table, two to a row. Seats you can pick take the loud rule and lift when chosen. */
 export function SeatBoard({
   slips,
   palette,
   onSelect,
 }: {
   slips: SeatSlip[];
-  /** The screen's palette, which the faces are printed in. */
   palette: Palette;
   onSelect?: (id: string) => void;
 }) {

@@ -28,6 +28,11 @@ const ACQUITTED: Pools = {
   ],
 };
 
+const BOLTED: Pools = {
+  titles: ["The accused walked out", "Trial's off", "Gone before the verdict"],
+  lines: ["They left mid-trial, and they weren't the Tiktiki. Back to the questions."],
+};
+
 const UNMASKED: Record<GuessEnding, Pools> = {
   caught: {
     titles: ["Gotcha, {tiktiki}", "Caught on the wall", "Lizard spotted", "Busted"],
@@ -80,6 +85,7 @@ export const tiktikiBeats = {
   deal: (seed: string, name: string): Beat => beat(DEAL, seed, { name }),
   trial: (seed: string, accuser: string, accused: string) => beat(TRIAL, seed, { accuser, accused }),
   acquitted: (seed: string, accused: string, noes: string) => beat(ACQUITTED, seed, { accused, noes }),
+  bolted: (seed: string) => beat(BOLTED, seed),
   unmasked: (seed: string, ending: GuessEnding, tiktiki: string, accused: string) =>
     beat(UNMASKED[ending], seed, { tiktiki, accused }),
   over: (seed: string, result: keyof typeof OVER, slots: Record<string, string>) => beat(OVER[result], seed, slots),

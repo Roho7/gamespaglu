@@ -117,6 +117,7 @@ export function RoomScreen({
   const stage = useRoomStage(room, reconnecting);
   const curtain = useCurtain(moment);
   const [choice, setChoice] = useState<{ moment: string; id: string } | null>(null);
+  const [draft, setDraft] = useState<{ roundNo: number; clue: string } | null>(null);
   const [cell, setCell] = useState<{ moment: string; index: number } | null>(null);
 
   const isHost = state.hostId === state.you;
@@ -331,7 +332,8 @@ export function RoomScreen({
               </p>
             ) : (
               <ClueForm
-                key={round.roundNo}
+                clue={draft?.roundNo === round.roundNo ? draft.clue : ""}
+                onChange={(clue) => setDraft({ roundNo: round.roundNo, clue })}
                 deadlineAt={round.deadlineAt}
                 onSend={(word) => send({ type: "clue:submit", word }, "Clue's in, face down")}
               />

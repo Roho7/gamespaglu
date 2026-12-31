@@ -5,13 +5,11 @@ export type Award = { title: string; playerId: string; why: string };
 
 const MOST = 4;
 
-/** The player with the highest count, if anyone scored at all and nobody matched them. */
 function clearLeader(counts: Map<string, number>): [string, number] | null {
   const [first, second] = [...counts].sort((a, b) => b[1] - a[1]);
   return first && first[1] > 0 && first[1] !== second?.[1] ? first : null;
 }
 
-/** What a finished game says about the people who played it, read off the replay. */
 export function mafiaAwards(roster: MafiaPublicPlayer[], records: MafiaRecord[]): Award[] {
   const isMafia = (id: string) => roster.find((p) => p.id === id)?.role === "mafia";
   const doctor = roster.find((p) => p.role === "doctor")?.id;

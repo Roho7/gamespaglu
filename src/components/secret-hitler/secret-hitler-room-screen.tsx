@@ -13,7 +13,8 @@ import { SeatBoard, type SeatSlip } from "@/components/room/seat-board";
 import { PaperTrail } from "@/components/secret-hitler/paper-trail";
 import { PolicyBoard } from "@/components/secret-hitler/policy-board";
 import { PolicyHand } from "@/components/secret-hitler/policy-hand";
-import { PARTY_PALETTE, RoleCard } from "@/components/secret-hitler/role-card";
+import { PARTY_PALETTE } from "@/components/secret-hitler/party-palette";
+import { RoleCard } from "@/components/secret-hitler/role-card";
 import { SecretHitlerRules, shMixLine } from "@/components/secret-hitler/secret-hitler-rules";
 import { Ticket } from "@/components/secret-hitler/ticket";
 import { StitchedPanel } from "@/components/stitch/stitched-panel";
@@ -131,7 +132,6 @@ const COVERED: Record<Exclude<ShPhase, "over">, string> = {
   power: "Skipping them wastes the power.",
 };
 
-/** The Secret Hitler play surface: the government up for argument, the board, the table, and every vote on record. */
 export function SecretHitlerRoomScreen({
   state,
   room,

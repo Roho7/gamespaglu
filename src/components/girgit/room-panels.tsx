@@ -10,7 +10,7 @@ export function GirgitRules() {
   return (
     <div className="flex flex-col gap-[0.85em]">
       <ol className="flex flex-col gap-[0.65em] font-medium">
-        <li>1. Everyone sees the same 16 words and the theme.</li>
+        <li>1. Everyone sees the same 16 words.</li>
         <li>
           2. Everyone can see which word is the secret one, except the Girgit,
           who only knows they are the Girgit.

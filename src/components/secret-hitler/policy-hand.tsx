@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { EyeOff } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { PARTY_PALETTE } from "@/components/secret-hitler/role-card";
+import { PARTY_PALETTE } from "@/components/secret-hitler/party-palette";
 import { StitchBorder } from "@/components/stitch/stitch-border";
 import { POLICY_LABEL } from "@/content/secret-hitler-copy";
 import { theme } from "@/lib/palettes";

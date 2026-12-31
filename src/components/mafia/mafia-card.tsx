@@ -59,7 +59,6 @@ function CardArt({ your, palette }: Omit<Props, "nameOf">) {
   );
 }
 
-/** A Mafia card, face up: who you are, what to do with it, and what only you know. */
 export function MafiaCard({
   your,
   nameOf,

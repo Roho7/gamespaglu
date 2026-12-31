@@ -23,7 +23,6 @@ export function CutOffBand({ online }: { online: boolean }) {
   );
 }
 
-/** The host's way into the next game, and everyone else's wait for it. */
 export function StartBand({
   isHost,
   host,

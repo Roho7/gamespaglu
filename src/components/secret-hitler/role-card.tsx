@@ -1,13 +1,11 @@
 "use client";
 
+import { PARTY_PALETTE } from "@/components/secret-hitler/party-palette";
 import { StitchBorder } from "@/components/stitch/stitch-border";
 import { POLICY_LABEL, ROLE_BRIEF, ROLE_LABEL, ROLE_PAST } from "@/content/secret-hitler-copy";
 import { theme } from "@/lib/palettes";
 import { cn } from "@/lib/utils";
 import { partyOf, type ShYourRound } from "@shared/protocol";
-
-/** The ink each party is printed in, everywhere it appears. */
-export const PARTY_PALETTE = { liberal: "cobalt", fascist: "cherry" } as const;
 
 function Knowledge({ your, nameOf }: { your: ShYourRound; nameOf: (id: string) => string }) {
   const team = your.knows.filter((k) => k.role === "fascist").map((k) => nameOf(k.playerId));
@@ -32,10 +30,7 @@ function Knowledge({ your, nameOf }: { your: ShYourRound; nameOf: (id: string) =
   );
 }
 
-/**
- * A Secret Role card, face up: who you are, what winning looks like, and what your night showed
- * you. The frame is the same whatever is on it, so a neighbour learns nothing from its size.
- */
+/** The frame is the same whatever is on it, so a neighbour learns nothing from its size. */
 export function RoleCard({
   your,
   nameOf,

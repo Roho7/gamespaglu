@@ -1,6 +1,5 @@
 import { fill, whimsy } from "@/lib/whimsy";
 
-/** One beat of a game, as the curtain and the headline print it. */
 export type Beat = { title: string; line: string };
 
 export type Pools = { titles: readonly string[]; lines: readonly string[] };
@@ -13,6 +12,5 @@ export const beatFrom = (pools: Pools, seed: string, slots: Record<string, strin
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** "Asha", "Asha and Bunty", "Asha, Bunty and Chiku". */
 export const listOf = (names: string[], nobody = "Nobody") =>
   names.length <= 1 ? (names[0] ?? nobody) : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;

@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { PARTY_PALETTE } from "@/components/secret-hitler/role-card";
+import { PARTY_PALETTE } from "@/components/secret-hitler/party-palette";
 import { listOf } from "@/content/beats";
 import { POLICY_LABEL, confession } from "@/content/secret-hitler-copy";
 import { theme } from "@/lib/palettes";
@@ -33,10 +33,7 @@ function Tiles({ label, policies }: { label: string; policies: Policy[] }) {
   );
 }
 
-/**
- * Every government so far, newest first: who ran, who backed them, and what came out. Once the game
- * is over each one also confesses what it was really holding.
- */
+/** Every government so far, newest first. Once the game is over each one also confesses its hands. */
 export function PaperTrail({ terms, nameOf }: { terms: ShTerm[]; nameOf: (id: string) => string }) {
   if (terms.length === 0) return null;
   const said = (term: ShTerm, ja: boolean) => listOf(term.ballots.filter((b) => b.ja === ja).map((b) => nameOf(b.voterId)), "nobody");

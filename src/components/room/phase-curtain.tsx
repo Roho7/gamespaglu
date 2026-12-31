@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { PaletteGrain } from "@/components/artwork/palette-grain";
 import { PlayerAvatar } from "@/components/room/player-avatar";
@@ -15,14 +15,13 @@ const SLIP_MS = 260;
 const SLIPS_MS = 2000;
 const slipGap = (count: number) => Math.min(SLIP_MS, SLIPS_MS / count);
 const FADE_S = 0.35;
+const COVER_S = 0.1;
 
-/** One ballot, turned over in front of everyone before the result. */
 export type CurtainBallot = { id: string; name: string; says: string; loud?: boolean };
 
 export type CurtainBeat = Beat & {
   /** Read out one at a time, before the title lands. */
   ballots?: CurtainBallot[];
-  /** Whose moment this is. Their faces drop in over the title. */
   faces?: { name: string; stamp?: string }[];
   /** The sound, played as the title lands. */
   cue?: () => void;
@@ -68,9 +67,8 @@ function Ballots({ ballots, still }: { ballots: CurtainBallot[]; still: boolean 
 }
 
 /**
- * The title card between beats of the game. A vote is read out ballot by ballot first; then the
- * faces drop in, the title pushes slowly towards you, and the card fades out over the screen it was
- * announcing. Every phone raises it at the same moment with the same words. A tap lifts it early.
+ * The title card between beats of the game. Every phone raises it at the same moment with the same
+ * words, and a tap lifts it early.
  */
 export function PhaseCurtain({
   beat,
@@ -87,15 +85,14 @@ export function PhaseCurtain({
   const count = beat?.ballots?.length ?? 0;
   const lead = count && !still ? LEAD_MS * 2 + count * slipGap(count) : 0;
   const hold = lead + HOLD_MS + (still && count ? HOLD_MS : 0);
-  const cue = beat?.cue;
+  const land = useEffectEvent(() => beat?.cue?.());
 
   useEffect(() => {
     if (!raised) return;
     const slips = lead ? Array.from({ length: count }, (_, i) => setTimeout(blip, LEAD_MS + i * slipGap(count))) : [];
-    const timers = [...slips, setTimeout(() => cue?.(), lead), setTimeout(onDone, hold)];
+    const timers = [...slips, setTimeout(() => land(), lead), setTimeout(onDone, hold)];
     return () => timers.forEach(clearTimeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [raised, onDone]);
+  }, [raised, onDone, count, lead, hold]);
 
   const at = lead / 1000;
   return (
@@ -109,9 +106,8 @@ export function PhaseCurtain({
           {...theme(palette)}
           className="mb-label mb-label-bleed fixed inset-0 z-50 m-0 overflow-hidden"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: FADE_S }}
+          animate={{ opacity: 1, transition: { duration: COVER_S } }}
+          exit={{ opacity: 0, transition: { duration: FADE_S } }}
         >
           <PaletteGrain palette={palette} tone="ink" className="absolute inset-0" />
           <span

@@ -216,7 +216,7 @@ export const GUIDES: Guide[] = [
       "Spy word game",
     ],
     intro: [
-      "Girgit is a social deduction game for a table of four to ten. Everyone sees the same grid of sixteen words and the same theme. Everyone can also see which one of those words is the secret \u2014 except one player, the Girgit, who knows only that they are the Girgit.",
+      "Girgit is a social deduction game for a table of four to ten. Everyone sees the same grid of sixteen words. Everyone can also see which one of those words is the secret \u2014 except one player, the Girgit, who knows only that they are the Girgit.",
       "Then everyone types a single clue about the secret word. All the clues appear at once. The innocent players are trying to prove they know the word without spelling it out; the Girgit is trying to sound like they know it. Then you argue, and you vote.",
       "If you have played The Chameleon, you already know this game. Girgit (\u0917\u093f\u0930\u0917\u093f\u091f) is Hindi for chameleon \u2014 and it carries the idiom too: girgit ki tarah rang badalna, to change colours, to be two-faced.",
     ],
@@ -275,7 +275,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "Does the Girgit know they are the Girgit?",
-        a: "Yes. They see the grid and the theme but not the secret word, so they know they are bluffing from the first second. That is what makes it different from games where the odd one out has no idea.",
+        a: "Yes. They see the grid but not the secret word, so they know they are bluffing from the first second. That is what makes it different from games where the odd one out has no idea.",
       },
       {
         q: "Is this The Chameleon?",

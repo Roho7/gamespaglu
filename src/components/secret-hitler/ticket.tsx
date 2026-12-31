@@ -46,7 +46,6 @@ function Office({ title, name, palette, delay = 0 }: { title: string; name: stri
   );
 }
 
-/** The government being argued about: who is President, and who they want beside them. */
 export function Ticket({
   president,
   chancellor,

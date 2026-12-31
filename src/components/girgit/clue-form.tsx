@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MAX_CLUE_LENGTH } from "@shared/protocol";
@@ -9,10 +9,19 @@ const LAST_CALL_MS = 900;
 
 /**
  * Where you write your clue. Whatever is typed when the clock runs down is sent for you, so nobody
- * is skipped with a clue sitting in the box. Key it by round.
+ * is skipped with a clue sitting in the box. The page keeps the draft, so a dropped signal cannot lose it.
  */
-export function ClueForm({ deadlineAt, onSend }: { deadlineAt: number | null; onSend: (word: string) => Promise<boolean> }) {
-  const [clue, setClue] = useState("");
+export function ClueForm({
+  clue,
+  onChange,
+  deadlineAt,
+  onSend,
+}: {
+  clue: string;
+  onChange: (clue: string) => void;
+  deadlineAt: number | null;
+  onSend: (word: string) => Promise<boolean>;
+}) {
   const draft = useRef("");
   const send = useRef(onSend);
 
@@ -40,7 +49,7 @@ export function ClueForm({ deadlineAt, onSend }: { deadlineAt: number | null; on
       <Input
         value={clue}
         maxLength={MAX_CLUE_LENGTH}
-        onChange={(e) => setClue(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         placeholder="One or two words"
         aria-label="Your clue"
         autoComplete="off"

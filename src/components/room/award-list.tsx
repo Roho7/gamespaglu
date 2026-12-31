@@ -2,7 +2,6 @@ import { Award as Rosette } from "lucide-react";
 import { PlayerAvatar } from "@/components/room/player-avatar";
 import type { Palette } from "@/lib/palettes";
 
-/** The end-of-game prizes: whose they are, and what they did to deserve it. */
 export function AwardList({
   awards,
   palette,

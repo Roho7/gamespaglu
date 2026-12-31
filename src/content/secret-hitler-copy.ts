@@ -83,7 +83,7 @@ const OUTCOME: Record<ShOutcome["reason"], Beat> = {
   "hitler-executed": { title: "Liberals win", line: "{name} was Hitler, and {name} is gone." },
   "fascist-policies": { title: "Fascists win", line: "Six Fascist policies. That's the whole board." },
   "hitler-elected": { title: "Fascists win", line: "{name} was Hitler, and you made them Chancellor." },
-  aborted: { title: "Game called off", line: "Somebody left. Every card is face up now." },
+  aborted: { title: "Game called off", line: "Nobody wins. Every card is face up now." },
 };
 
 export function outcomeBeat(outcome: ShOutcome, hitler: string): Beat {
@@ -94,6 +94,12 @@ export function outcomeBeat(outcome: ShOutcome, hitler: string): Beat {
 /** What a finished government was hiding, or null when it had no choice in the matter. */
 export function confession(term: ShTerm, president: string, chancellor: string): string | null {
   if (!term.drawn || !term.handed || !term.policy) return null;
+  const binned = !term.handed.includes("liberal") && term.drawn.includes("liberal");
+  const decider = binned ? term.president : term.chancellor;
+  const hadChoice = binned || new Set(term.handed).size > 1;
+  if (hadChoice && term.covered.includes(decider)) {
+    return `${binned ? president : chancellor}'s phone was asleep, so this one was pure luck.`;
+  }
   const hadLiberal = term.drawn.includes("liberal");
   if (term.policy === "liberal") {
     return term.handed.includes("fascist") ? `${chancellor} chose Liberal over Fascist.` : null;

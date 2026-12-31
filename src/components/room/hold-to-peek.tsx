@@ -70,10 +70,8 @@ const SHAPES = {
 } as const;
 
 /**
- * The one secret on a play surface. Hold to see your card, let go to hide it. Every phone shows the
- * same button and the card opens in the same frame whatever is on it, so a neighbour watching learns
- * nothing. `tab` hangs off the screen's edge; `card` sits in the middle
- * of it; `bar` runs across it under something bigger.
+ * The one secret on a play surface. Every phone shows the same button and the card opens in the same
+ * frame whatever is on it, so a neighbour watching learns nothing.
  */
 export function HoldToPeek({
   shape,
@@ -83,7 +81,6 @@ export function HoldToPeek({
 }: {
   shape: keyof typeof SHAPES;
   label: string;
-  /** The card, face up. */
   children: React.ReactNode;
   className?: string;
 }) {

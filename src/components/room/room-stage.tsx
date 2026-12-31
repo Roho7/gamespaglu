@@ -18,7 +18,6 @@ import type { Done, GameId, PublicPlayer, Result } from "@shared/protocol";
 
 const TOAST_MS = 2600;
 
-/** Everything a room screen does that isn't its game: toasts, sending moves, and knowing it is cut off. */
 export function useRoomStage<G extends GameId>(room: RoomHandle<G>, reconnecting: boolean) {
   const [toast, setToast] = useState<string | null>(null);
   const online = useOnline();
@@ -49,7 +48,6 @@ export function useFreshDeal(game: GameId, deal: string | null) {
   return { fresh: deal !== null && seen !== deal, done: () => setSeen(deal ?? "") };
 }
 
-/** A nudge on the one phone the table has just started waiting for. */
 export function useTurnNudge(turn: string | null) {
   useEffect(() => {
     if (turn) yourTurn();
@@ -57,9 +55,8 @@ export function useTurnNudge(turn: string | null) {
 }
 
 /**
- * The play surface every room game is staged on: the grain, the corners, the field, the strip for
- * sleepers and the band, with the curtain and the rematch countdown over the top. It keeps the
- * screen awake, because a phone that locks itself is a player the whole table waits for.
+ * The play surface every room game is staged on. It keeps the screen awake, because a phone that
+ * locks itself is a player the whole table waits for.
  */
 export function RoomStage({
   title,
@@ -91,7 +88,6 @@ export function RoomStage({
   menu: React.ReactNode;
   /** Replaces the grain, for a lobby with a photo behind it. */
   backdrop?: React.ReactNode;
-  /** Pinned over the field: the card tab. */
   overlay?: React.ReactNode;
   strip?: React.ReactNode;
   band: React.ReactNode;
@@ -132,7 +128,6 @@ export function RoomStage({
   );
 }
 
-/** The headline of a play surface: what to do now, in one line. */
 export function StageHeader({ when, title, children }: { when: string; title: string; children?: React.ReactNode }) {
   return (
     <header className="space-y-1.5 text-center">

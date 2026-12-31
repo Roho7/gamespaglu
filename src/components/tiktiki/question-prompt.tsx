@@ -5,7 +5,6 @@ import { Dices } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QUESTIONS } from "@/content/tiktiki-copy";
 
-/** A question for when your mind goes blank. Every phone has it, and no question fits only one place. */
 export function QuestionPrompt() {
   const [at, setAt] = useState<number | null>(null);
   return (

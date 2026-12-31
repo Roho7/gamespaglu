@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import type { Palette } from "@/lib/palettes";
 import type { PublicPlayer } from "@shared/protocol";
 
-/** Hands the invite to the phone's share sheet, or the clipboard. Says what happened, or null if the player backed out. */
 async function sendInvite(code: string): Promise<string | null> {
   const url = `${window.location.origin}${window.location.pathname}?code=${code}`;
   try {
@@ -22,7 +21,6 @@ async function sendInvite(code: string): Promise<string | null> {
   }
 }
 
-/** The waiting room: the code to read out, the faces as they arrive, and the seats still empty. */
 export function RoomLobby({
   code,
   players,
@@ -41,7 +39,6 @@ export function RoomLobby({
   /** Off where there is nobody to invite, as in the local room. */
   invite?: boolean;
   onToast: (message: string) => void;
-  /** What the table will be dealt, or the host's settings. */
   children?: React.ReactNode;
 }) {
   const still = useReducedMotion();

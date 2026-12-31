@@ -160,9 +160,11 @@ export function MafiaRoomScreen({
     });
   }
 
-  const asleep = (round?.roster ?? [])
-    .filter((p) => p.alive && seatOf(p.id)?.connected === false)
-    .filter((p) => (night && (round?.waitingOn ?? 0) > 0) || (phase === "vote" && !round?.vote?.votedBy.includes(p.id)))
+  const breathing = (round?.roster ?? []).filter((p) => p.alive);
+  const allAsleep = breathing.length > 0 && breathing.every((p) => seatOf(p.id)?.connected === false);
+  const asleep = breathing
+    .filter((p) => seatOf(p.id)?.connected === false)
+    .filter((p) => allAsleep || (night && (round?.waitingOn ?? 0) > 0) || (phase === "vote" && !round?.vote?.votedBy.includes(p.id)))
     .map((p) => p.name);
   const rescue = night
     ? {
@@ -170,11 +172,15 @@ export function MafiaRoomScreen({
         detail: "Picks not made count for nothing.",
         onClick: () => send({ type: "night:end" }, "Rise and shine"),
       }
-    : {
-        label: "Close the polls",
-        detail: "Anyone still dithering forfeits their ballot.",
-        onClick: () => send({ type: "vote:close" }, "Polls are closed"),
-      };
+    : phase === "vote"
+      ? {
+          label: "Close the polls",
+          detail: "Anyone still dithering forfeits their ballot.",
+          onClick: () => send({ type: "vote:close" }, "Polls are closed"),
+        }
+      : phase === "day"
+        ? { label: "Call the vote", detail: "Nobody left awake to argue.", onClick: () => send({ type: "vote:call" }) }
+        : { label: "Bring on the night", detail: "Nobody left awake to argue.", onClick: () => send({ type: "night:fall" }) };
 
   const ballotsIn = `${round?.vote?.votesIn ?? 0} of ${round?.vote?.total ?? 0} ballots in`;
 
@@ -197,7 +203,7 @@ export function MafiaRoomScreen({
         return (
           <div className="space-y-4">
             <StageHeader when={when} title="Talk it out">
-              {round.news?.died ? `${nameOf(round.news.died)} is dead and somebody here did it.` : "Nobody died. Somebody still tried."}{" "}
+              {round.news?.died ? `${nameOf(round.news.died)} is dead and somebody here did it.` : "Nobody died. Make of that what you will."}{" "}
               Accuse, defend, lie. Then vote.
             </StageHeader>
             {whisper ? (
