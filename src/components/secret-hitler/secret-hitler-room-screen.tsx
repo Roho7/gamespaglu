@@ -1,21 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Settings } from "lucide-react";
-import { PaletteGrain } from "@/components/artwork/palette-grain";
+import { useState } from "react";
 import { BandButton } from "@/components/layout/band-button";
-import { PageCorners } from "@/components/layout/page-corners";
-import { SideDrawer } from "@/components/layout/side-drawer";
-import { PhaseCurtain } from "@/components/mafia/phase-curtain";
-import { RematchCountdown } from "@/components/mafia/rematch-countdown";
-import { SeatBoard, type SeatSlip } from "@/components/mafia/seat-board";
+import { DealScreen } from "@/components/room/deal-screen";
+import { HoldToPeek } from "@/components/room/hold-to-peek";
+import { useCurtain, type CurtainBeat } from "@/components/room/phase-curtain";
+import { BandNote, CutOffBand, SleeperStrip, StartBand } from "@/components/room/room-band";
 import { RoomLobby } from "@/components/room/room-lobby";
-import { TapToast } from "@/components/room/tap-toast";
+import { RoomMenu } from "@/components/room/room-menu";
+import { RoomStage, StageHeader, useFreshDeal, useRoomStage, useTurnNudge } from "@/components/room/room-stage";
+import { SeatBoard, type SeatSlip } from "@/components/room/seat-board";
+import { PaperTrail } from "@/components/secret-hitler/paper-trail";
 import { PolicyBoard } from "@/components/secret-hitler/policy-board";
-import { RoleCard } from "@/components/secret-hitler/role-card";
+import { PolicyHand } from "@/components/secret-hitler/policy-hand";
+import { PARTY_PALETTE, RoleCard } from "@/components/secret-hitler/role-card";
 import { SecretHitlerRules, shMixLine } from "@/components/secret-hitler/secret-hitler-rules";
+import { Ticket } from "@/components/secret-hitler/ticket";
 import { StitchedPanel } from "@/components/stitch/stitched-panel";
 import { Button } from "@/components/ui/button";
+import { plural, type Beat } from "@/content/beats";
 import {
   POLICY_LABEL,
   POWER_LABEL,
@@ -24,89 +27,111 @@ import {
   enactedBeat,
   outcomeBeat,
   voteBeat,
-  type Beat,
 } from "@/content/secret-hitler-copy";
 import type { RoomHandle } from "@/lib/hooks/use-room";
-import { useOnline } from "@/lib/hooks/use-online";
-import { paletteById, theme } from "@/lib/palettes";
-import { gavel, primeAudio, revealHit } from "@/lib/sound-and-haptics";
+import { paletteById } from "@/lib/palettes";
+import { dayBreaks, gavel, nightFalls, revealHit } from "@/lib/sound-and-haptics";
 import { cn } from "@/lib/utils";
 import {
   partyOf,
-  type Done,
   type Policy,
-  type Result,
   type RoomStateOf,
   type ShAction,
+  type ShPhase,
   type ShPublicPlayer,
   type ShPublicRound,
 } from "@shared/protocol";
 
 const PAGE = paletteById("ballot");
-const TOAST_MS = 2600;
 
 type ShRoom = RoomStateOf<"secret-hitler">;
+type NameOf = (id: string) => string;
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const enacted = (seed: string, policy: Policy, chaos: boolean, covered = false): CurtainBeat => ({
+  ...enactedBeat(seed, policy, chaos, covered),
+  palette: paletteById(PARTY_PALETTE[policy]),
+  cue: policy === "liberal" ? dayBreaks : nightFalls,
+});
 
-function newsBeat(round: ShPublicRound, seed: string, nameOf: (id: string) => string): Beat | null {
-  const news = round.news;
-  if (round.outcome) {
+function newsBeat(round: ShPublicRound, seed: string, nameOf: NameOf): CurtainBeat | null {
+  const { news, outcome } = round;
+  if (outcome) {
     const hitler = round.roster.find((p) => p.role === "hitler");
-    return outcomeBeat(round.outcome, hitler?.name ?? "Hitler");
+    return {
+      ...outcomeBeat(outcome, hitler?.name ?? "Hitler"),
+      faces: round.roster.filter((p) => p.role && partyOf(p.role) === outcome.winner).map((p) => ({ name: p.name })),
+      palette: outcome.winner ? paletteById(PARTY_PALETTE[outcome.winner]) : undefined,
+      cue: revealHit,
+    };
   }
   switch (news.kind) {
     case "dealt":
-      return dealtBeat(seed);
+      return { ...dealtBeat(seed), cue: gavel };
     case "vote": {
       const v = round.lastVote;
-      return v ? voteBeat(seed, news.passed, nameOf(v.president), nameOf(v.chancellor)) : null;
+      if (!v) return null;
+      return {
+        ...voteBeat(seed, news.passed, nameOf(v.president), nameOf(v.chancellor)),
+        ballots: v.ballots.map((b) => ({ id: b.voterId, name: nameOf(b.voterId), says: b.ja ? "Ja!" : "Nein", loud: b.ja })),
+        cue: gavel,
+      };
     }
     case "enacted":
-      return enactedBeat(seed, news.policy, news.chaos);
+      return enacted(seed, news.policy, news.chaos, news.covered);
+    case "covered":
+      return {
+        title: "Picked blind",
+        line: `${nameOf(news.targetId)}'s phone was asleep, so two of their three policies went to the Chancellor at random.`,
+        cue: gavel,
+      };
+    case "passed-over":
+      return {
+        title: `${nameOf(news.targetId)} nodded off`,
+        line: "Their turn is gone. The presidency moves on.",
+        cue: gavel,
+      };
     case "vetoed":
       return news.chaos
-        ? enactedBeat(seed, news.chaos, true)
-        : { title: "Vetoed", line: "Both policies binned. The election tracker ticks up." };
+        ? enacted(seed, news.chaos, true)
+        : { title: "Vetoed", line: "Both policies binned. That counts as a failed vote.", cue: gavel };
     case "veto-refused":
-      return { title: "Veto refused", line: "The President said no. The Chancellor has to enact one." };
+      return { title: "Veto refused", line: "The President said no. The Chancellor has to enact one.", cue: gavel };
     case "executed":
-      return { title: `${nameOf(news.targetId)} is executed`, line: "They weren't Hitler. That's all anyone gets to know." };
+      return {
+        title: `${nameOf(news.targetId)} is dead`,
+        line: "They weren't Hitler. That's all anyone gets to know.",
+        faces: [{ name: nameOf(news.targetId), stamp: "Executed" }],
+        cue: revealHit,
+      };
     case "special-election":
-      return { title: "Special election", line: `${nameOf(news.targetId)} runs for President next.` };
+      return {
+        title: "Special election",
+        line: `${nameOf(news.targetId)} is President next, by appointment.`,
+        faces: [{ name: nameOf(news.targetId) }],
+        cue: gavel,
+      };
     case "investigated":
-      return { title: "Investigated", line: `The President has seen ${nameOf(news.targetId)}'s party card.` };
+      return {
+        title: "Investigated",
+        line: `The President has seen ${nameOf(news.targetId)}'s party card. Ask them about it.`,
+        faces: [{ name: nameOf(news.targetId) }],
+        cue: gavel,
+      };
     case "peeked":
-      return { title: "Peeked", line: "The President has seen the top three policies." };
+      return { title: "Peeked", line: "The President has seen the next three policies. Ask them about it.", cue: gavel };
   }
 }
 
-function PolicyTile({
-  policy,
-  selected,
-  onSelect,
-}: {
-  policy: Policy;
-  selected?: boolean;
-  onSelect?: () => void;
-}) {
-  const Tile = onSelect ? "button" : "div";
-  return (
-    <Tile
-      {...(onSelect ? { type: "button" as const, onClick: onSelect, "aria-pressed": Boolean(selected) } : {})}
-      {...theme(policy === "liberal" ? "cobalt" : "cherry")}
-      className={cn(
-        "flex aspect-[3/4] min-h-28 flex-1 flex-col items-center justify-center gap-1 border-[length:var(--rule-thin)] border-[var(--cw-shadow)] bg-[var(--cw-base)] p-2 text-[var(--cw-shadow)] shadow-[4px_4px_0_var(--shadow-ink)] transition-transform",
-        onSelect && "active:translate-[3px]",
-        selected && "-translate-y-2 shadow-[5px_9px_0_var(--shadow-ink)] outline-[length:var(--rule)] outline-[var(--cw-shadow)]",
-      )}
-    >
-      <span className="mb-caps text-[0.6rem] opacity-80">Policy</span>
-      <span className="mb-display-sm text-[clamp(1.4rem,6vw,2rem)] leading-none">{POLICY_LABEL[policy]}</span>
-    </Tile>
-  );
-}
+const COVERED: Record<Exclude<ShPhase, "over">, string> = {
+  nominate: "Skipping them passes the presidency on.",
+  vote: "Missing votes count as Nein.",
+  president: "Covering picks two of their policies blind.",
+  chancellor: "Covering enacts one of their policies blind.",
+  veto: "Covering refuses the veto.",
+  power: "Skipping them wastes the power.",
+};
 
+/** The Secret Hitler play surface: the government up for argument, the board, the table, and every vote on record. */
 export function SecretHitlerRoomScreen({
   state,
   room,
@@ -116,89 +141,65 @@ export function SecretHitlerRoomScreen({
   room: RoomHandle<"secret-hitler">;
   reconnecting: boolean;
 }) {
-  const round = state.round;
-  const your = state.your;
-  const phase = state.phase;
-  const online = useOnline();
-  const cutOff = !online || reconnecting;
-  const stage = `${state.code}:${round?.roundNo ?? 0}:${phase}:${round?.president ?? ""}:${round?.chancellor ?? ""}`;
-  const newsKey = round
-    ? `${state.code}:${round.roundNo}:${JSON.stringify(round.news)}:${round.liberal}:${round.fascist}:${round.tracker}:${round.outcome?.reason ?? ""}`
-    : "";
-
-  const [toast, setToast] = useState<string | null>(null);
-  const [choice, setChoice] = useState<{ stage: string; id: string } | null>(null);
-  const [seenNews, setSeenNews] = useState(newsKey);
-  const [curtain, setCurtain] = useState<string | null>(null);
-
-  if (newsKey !== seenNews) {
-    setSeenNews(newsKey);
-    setCurtain(round ? newsKey : null);
-  }
-
-  useEffect(() => {
-    if (!toast) return;
-    const id = setTimeout(() => setToast(null), TOAST_MS);
-    return () => clearTimeout(id);
-  }, [toast]);
-
-  useEffect(() => {
-    if (!newsKey) return;
-    if (phase === "over") revealHit();
-    else gavel();
-  }, [newsKey, phase]);
-
-  const lift = useCallback(() => setCurtain(null), []);
+  const { round, your, phase } = state;
+  const deal = round ? `${state.code}:${round.roundNo}` : null;
+  const turn = round ? `${deal}:${phase}:${round.president}:${round.chancellor ?? ""}:${round.terms.length}` : null;
+  const moment = round
+    ? `${deal}:${JSON.stringify(round.news)}:${round.terms.length}:${round.liberal}:${round.fascist}:${round.tracker}:${round.outcome?.reason ?? ""}`
+    : null;
+  const stage = useRoomStage(room, reconnecting);
+  const curtain = useCurtain(moment);
+  const card = useFreshDeal("secret-hitler", deal);
+  const [choice, setChoice] = useState<{ turn: string; id: string } | null>(null);
 
   const isHost = state.hostId === state.you;
-  const lobby = !round;
+  const over = phase === "over";
+  const live = round !== null && !over;
   const alive = your?.alive ?? false;
-  const nameOf = (id: string) =>
-    round?.roster.find((p) => p.id === id)?.name ?? state.players.find((p) => p.id === id)?.name ?? "Someone";
-  const chosen = choice?.stage === stage ? choice.id : null;
-  const choose = (id: string) => setChoice({ stage, id });
-  const beat = round ? newsBeat(round, newsKey, nameOf) : null;
-
-  const send = async (action: ShAction, done: string) => {
-    primeAudio();
-    const r = await room.act(action);
-    setToast(r.ok ? done : r.error.message);
-    if (r.ok) setChoice(null);
-  };
-  const hostDo = async (fn: () => Promise<Result<Done>>, done: string) => {
-    const r = await fn();
-    setToast(r.ok ? done : r.error.message);
-  };
+  const seatOf = (id: string) => state.players.find((s) => s.id === id);
+  const nameOf: NameOf = (id) => round?.roster.find((p) => p.id === id)?.name ?? seatOf(id)?.name ?? "Someone";
+  const chosen = choice?.turn === turn ? choice.id : null;
+  const choose = (id: string) => turn && setChoice({ turn, id });
+  const beat = round && moment ? newsBeat(round, moment, nameOf) : null;
+  const send = (action: ShAction, done?: string) =>
+    void stage.tell(room.act(action), done).then((ok) => (ok ? setChoice(null) : undefined));
 
   const president = round?.president ?? "";
   const chancellor = round?.chancellor ?? null;
   const youArePresident = alive && president === state.you;
   const power = round?.power ?? null;
-  const picking =
-    youArePresident && (phase === "nominate" || (phase === "power" && power !== null && power !== "peek"));
+  const picking = youArePresident && (phase === "nominate" || (phase === "power" && power !== null && power !== "peek"));
+  const voting = phase === "vote";
+  const yourMove =
+    alive &&
+    live &&
+    ((voting && your?.vote === null) ||
+      Boolean(your?.hand) ||
+      (youArePresident && (phase === "nominate" || phase === "veto" || phase === "power")));
+  useTurnNudge(yourMove && !curtain.raised && !card.fresh ? turn : null);
 
   const canTarget = (p: ShPublicPlayer) => {
-    if (!picking || !p.alive || p.id === state.you) return false;
+    if (!picking || stage.cutOff || !p.alive || p.id === state.you) return false;
     if (phase === "nominate") return !p.termLimited;
     if (power === "investigate") return !p.investigated;
     return true;
   };
 
-  const voting = phase === "vote";
   const living = round?.roster.filter((p) => p.alive).length ?? 0;
-  const votesIn = round?.roster.filter((p) => p.voted).length ?? 0;
-  const over = phase === "over";
+  const votesIn = `${round?.roster.filter((p) => p.voted).length ?? 0} of ${living} in`;
 
   const slips: SeatSlip[] = (round?.roster ?? []).map((p) => {
-    const seat = state.players.find((s) => s.id === p.id);
-    const notes = [
-      p.role ? ROLE_LABEL[p.role] : null,
-      p.id === president && !over ? "President" : null,
-      p.id === chancellor && !over ? (voting ? "Nominee" : phase === "nominate" ? null : "Chancellor") : null,
-      voting && p.voted ? "voted" : null,
-      p.termLimited && !over ? "term-limited" : null,
-      p.notHitler && !over ? "not Hitler" : null,
-    ].filter(Boolean);
+    const seat = seatOf(p.id);
+    const holds = p.id === president ? "President" : p.id === chancellor && phase !== "nominate" ? (voting ? "Nominee" : "Chancellor") : null;
+    const notes = over
+      ? [p.role ? ROLE_LABEL[p.role] : null, seat ? plural(seat.score, "win", "wins") : null]
+      : [
+          holds,
+          voting && p.voted ? "voted" : null,
+          p.termLimited && phase === "nominate" ? "just served, can't be Chancellor" : null,
+          p.investigated ? "investigated" : null,
+          p.notHitler ? "not Hitler" : null,
+        ];
     const won = over && p.role && round?.outcome?.winner === partyOf(p.role);
     return {
       id: p.id,
@@ -207,14 +208,28 @@ export function SecretHitlerRoomScreen({
       away: seat ? !seat.connected : false,
       out: !p.alive,
       stamp: p.alive ? undefined : "Executed",
-      note: notes.join(" · ") || undefined,
-      badge: over ? (won ? "+1" : null) : p.id === president ? "P" : p.id === chancellor && phase !== "nominate" ? "C" : null,
+      note: notes.filter(Boolean).join(" · ") || undefined,
+      badge: won ? "+1" : null,
       selected: chosen === p.id,
       open: canTarget(p),
     };
   });
 
-  const headline = (): { title: string; line: string } => {
+  const holdup = !live
+    ? []
+    : voting
+      ? (round?.roster ?? []).filter((p) => p.alive && !p.voted).map((p) => p.id)
+      : [phase === "chancellor" && chancellor ? chancellor : president];
+  const asleep = holdup.filter((id) => seatOf(id)?.connected === false).map(nameOf);
+  const rescue = isHost && round && phase !== "over" && phase !== "lobby"
+    ? {
+        label: phase === "nominate" || phase === "power" ? "Skip them" : voting ? "Count without" : "Cover them",
+        detail: COVERED[phase],
+        onClick: () => send({ type: "cover" }),
+      }
+    : null;
+
+  const headline = (): Beat => {
     if (!round) return { title: "", line: "" };
     if (over) return beat ?? { title: "Game over", line: "" };
     const p = nameOf(president);
@@ -222,39 +237,35 @@ export function SecretHitlerRoomScreen({
     switch (phase) {
       case "nominate":
         return youArePresident
-          ? { title: "Pick your Chancellor", line: "Tap a seat. Term-limited players can't take the job." }
-          : { title: `${p} is President`, line: `${p} is picking a Chancellor. Lobby them.` };
+          ? { title: "You're President", line: "Tap who you want as Chancellor. Then the table votes on the pair of you." }
+          : { title: `${p} is President`, line: "They're picking a Chancellor. Lobby them." };
       case "vote":
-        return {
-          title: `${p} and ${c}?`,
-          line: `Vote Ja or Nein. Votes flip together once all ${living} are in.`,
-        };
+        return { title: "Trust them?", line: "Ja puts them in charge. Votes flip together once everyone's in." };
       case "president":
         return your?.hand
-          ? { title: "Bin one policy", line: "Tap the one you're throwing away. The other two go to your Chancellor." }
-          : { title: "Legislative session", line: `${p} is reading three policies. No talking.` };
+          ? { title: "Bin one policy", line: "The other two go to your Chancellor. No talking till it's enacted." }
+          : { title: "Not a word", line: `${p} is reading three policies and binning one.` };
       case "chancellor":
         return your?.hand
-          ? { title: "Enact one policy", line: "Tap the one that becomes law. The other is binned, unseen." }
-          : { title: "Legislative session", line: `${c} is picking one of two. No talking.` };
+          ? { title: "Enact one policy", line: "It becomes law. The other is binned and nobody sees it but you." }
+          : { title: "Not a word", line: `${c} has two policies and is choosing one.` };
       case "veto":
         return youArePresident
-          ? { title: `${c} wants a veto`, line: "Agree and both policies are binned. Refuse and they must enact one." }
-          : { title: "Veto requested", line: `${c} wants to bin both policies. ${p} decides.` };
+          ? { title: `${c} wants a veto`, line: "Agree and both are binned, but it counts as a failed vote. Refuse and they must enact one." }
+          : { title: "Veto?", line: `${c} wants to bin both policies. ${p} decides.` };
       case "power": {
-        const label = power ? POWER_LABEL[power] : "";
-        if (!youArePresident) return { title: label, line: `${p} has a presidential power to use.` };
+        if (!youArePresident) return { title: power ? POWER_LABEL[power] : "", line: `${p} is using a presidential power.` };
         switch (power) {
           case "investigate":
-            return { title: "Investigate", line: "Pick someone to see their party card. Only you will see it." };
+            return { title: "Investigate", line: "Tap someone to see their party card. Tell the table whatever you like." };
           case "special-election":
-            return { title: "Special election", line: "Pick who runs for President next. Then it comes back round to your left." };
+            return { title: "Special election", line: "Tap whoever you want as President next. After them, it goes back to your left." };
           case "peek":
-            return { title: "Policy peek", line: "The top three policies, in order. Only you can see them." };
+            return { title: "Policy peek", line: "The next three policies, in order. Only you see them." };
           case "execute":
-            return { title: "Execution", line: "Pick someone to execute. If they're Hitler, the Liberals win." };
+            return { title: "Shoot someone", line: "Tap a player. They're out for good. If it's Hitler, the Liberals win." };
           default:
-            return { title: label, line: "" };
+            return { title: "", line: "" };
         }
       }
       default:
@@ -263,50 +274,37 @@ export function SecretHitlerRoomScreen({
   };
 
   const news = round?.news;
-  const checked =
-    news?.kind === "investigated" ? your?.investigations.find((i) => i.playerId === news.targetId) : undefined;
+  const checked = news?.kind === "investigated" ? your?.investigations.find((i) => i.playerId === news.targetId) : undefined;
+  const index = chosen === null ? null : Number(chosen);
 
   function privatePanel() {
-    if (!round || !your || !alive || cutOff) return null;
+    if (!your || !alive || stage.cutOff) return null;
     if (your.hand) {
-      const verb = phase === "president" ? "Bin" : "Enact";
       return (
-        <StitchedPanel title={`Your ${your.hand.length} policies`}>
-          <div className="flex gap-3 pt-2 pb-1">
-            {your.hand.map((policy, i) => (
-              <PolicyTile key={i} policy={policy} selected={chosen === String(i)} onSelect={() => choose(String(i))} />
-            ))}
-          </div>
-          <p className="mt-3 text-sm font-semibold">
-            {chosen === null ? `Tap one to ${verb.toLowerCase()} it.` : `${verb}: ${POLICY_LABEL[your.hand[Number(chosen)]]}.`}
-          </p>
+        <div className="space-y-2 text-center">
+          <PolicyHand
+            key={turn}
+            policies={your.hand}
+            chosen={index}
+            onChoose={(i) => choose(String(i))}
+            note={phase === "president" ? "Tap the one to throw away." : "Tap the one that becomes law."}
+          />
           {your.canVeto ? (
-            <Button variant="tertiary" size="sm" className="mt-3" onClick={() => void send({ type: "veto" }, "Veto requested")}>
+            <Button variant="tertiary" size="sm" onClick={() => send({ type: "veto" }, "Veto requested")}>
               Ask to veto both
             </Button>
           ) : null}
-        </StitchedPanel>
+        </div>
       );
     }
-    if (your.peek) {
-      return (
-        <StitchedPanel title="Top of the deck">
-          <div className="flex gap-3 pt-2 pb-1">
-            {your.peek.map((policy, i) => (
-              <PolicyTile key={i} policy={policy} />
-            ))}
-          </div>
-          <p className="mt-3 text-sm font-semibold">Left is the next one drawn.</p>
-        </StitchedPanel>
-      );
-    }
+    if (your.peek) return <PolicyHand key={turn} policies={your.peek} note="Left is drawn first." />;
     if (checked) {
       return (
-        <StitchedPanel title="Party card">
-          <p className="pt-2 text-lg font-bold">
+        <StitchedPanel title="For you alone">
+          <p className="text-lg font-bold">
             {nameOf(checked.playerId)} is in the {POLICY_LABEL[checked.party]} party.
           </p>
-          <p className="mt-1 text-sm opacity-80">Only you saw this. Tell the truth, or don&apos;t. It stays on your card.</p>
+          <p className="mt-1 text-sm opacity-85">Tell the truth, or don&apos;t. It stays written on your card.</p>
         </StitchedPanel>
       );
     }
@@ -316,101 +314,91 @@ export function SecretHitlerRoomScreen({
   const target = chosen ? nameOf(chosen) : null;
 
   function band() {
-    if (cutOff) {
+    if (stage.cutOff) return <CutOffBand online={stage.online} />;
+    if (!round || over) {
       return (
-        <div className="mb-band relative flex-col px-4 py-3 text-center">
-          <p className="mb-display-sm text-base">{online ? "Reconnecting…" : "No signal"}</p>
-          <p className="mb-caps text-[0.55rem] opacity-70">Your seat and your secrets are safe. Hang tight.</p>
-        </div>
+        <StartBand
+          isHost={isHost}
+          host={nameOf(state.hostId)}
+          players={state.players.length}
+          minPlayers={state.minPlayers}
+          first={!round}
+          deal="Deal the roles"
+          again="Play again"
+          onStart={stage.start}
+        />
       );
     }
-    const short = state.players.length < state.minPlayers;
-    if (lobby || over) {
-      return isHost ? (
-        <BandButton
-          onClick={() => {
-            primeAudio();
-            void room.start();
-          }}
-          disabled={short}
-          detail={short ? `Need ${plural(state.minPlayers - state.players.length, "more player", "more players")}` : undefined}
-        >
-          {lobby ? "Deal the roles" : "Play again"}
-        </BandButton>
-      ) : (
-        <p className="mb-band mb-display-sm flex-1 py-10 text-2xl">
-          Waiting for {nameOf(state.hostId)} to {lobby ? "deal" : "deal again"}…
-        </p>
-      );
-    }
-    if (!your) return <p className="mb-band mb-caps flex-1 py-10 text-center text-xs">Pull up a chair. You&apos;re in next game.</p>;
-    if (!alive) return <p className="mb-band mb-caps flex-1 py-10 text-center text-xs">You&apos;ve been executed. Ghosts don&apos;t talk.</p>;
+    if (!your) return <BandNote detail="You're in next game">Pull up a chair</BandNote>;
+    if (!alive) return <BandNote detail="No hints, no eyebrows">You&apos;re dead. Ghosts don&apos;t talk</BandNote>;
 
-    const waiting = (who: string) => <p className="mb-band mb-caps flex-1 py-10 text-center text-xs">Waiting on {who}</p>;
+    const waiting = (id: string, doing: string) => <BandNote>{`${nameOf(id)} is ${doing}`}</BandNote>;
 
     switch (phase) {
       case "nominate":
         return youArePresident ? (
-          <BandButton
-            disabled={!chosen}
-            onClick={() => chosen && void send({ type: "nominate", targetId: chosen }, "Nominated")}
-          >
+          <BandButton disabled={!chosen} onClick={() => chosen && send({ type: "nominate", targetId: chosen })}>
             {target ? `Nominate ${target}` : "Pick a Chancellor"}
           </BandButton>
         ) : (
-          waiting(nameOf(president))
+          waiting(president, "choosing")
         );
       case "vote":
         return your.vote === null ? (
           <>
-            <BandButton onClick={() => void send({ type: "vote", ja: true }, "Ja! Ballot's in")} detail={`${votesIn} of ${living} in`}>
+            <BandButton onClick={() => send({ type: "vote", ja: true })} detail="Trust them">
               Ja!
             </BandButton>
-            <BandButton onClick={() => void send({ type: "vote", ja: false }, "Nein! Ballot's in")} detail={`${votesIn} of ${living} in`}>
+            <BandButton onClick={() => send({ type: "vote", ja: false })} detail="Not a chance">
               Nein
             </BandButton>
           </>
         ) : (
-          <p className="mb-band mb-caps flex-1 py-10 text-center text-xs">
-            You voted {your.vote ? "Ja" : "Nein"} · {votesIn} of {living} in
-          </p>
+          <BandNote detail={votesIn}>You voted {your.vote ? "Ja" : "Nein"}</BandNote>
         );
       case "president":
-      case "chancellor":
-        return your.hand ? (
+      case "chancellor": {
+        if (!your.hand) return waiting(phase === "president" ? president : (chancellor ?? ""), "deciding");
+        const verb = phase === "president" ? "Bin" : "Enact";
+        return (
           <BandButton
-            disabled={chosen === null}
+            disabled={index === null}
+            detail={index === null ? "Turn them over and pick" : undefined}
             onClick={() =>
-              chosen !== null &&
-              void send(
-                { type: phase === "president" ? "discard" : "enact", index: Number(chosen) },
-                phase === "president" ? "Passed to the Chancellor" : "Enacted",
+              index !== null &&
+              send(
+                { type: phase === "president" ? "discard" : "enact", index },
+                phase === "president" ? "Passed to the Chancellor" : undefined,
               )
             }
           >
-            {phase === "president" ? "Bin it" : "Enact it"}
+            {index === null ? `${verb} one` : `${verb} it`}
           </BandButton>
-        ) : (
-          waiting(nameOf(phase === "president" ? president : (chancellor ?? "")))
         );
+      }
       case "veto":
         return youArePresident ? (
           <>
-            <BandButton onClick={() => void send({ type: "veto:answer", agree: true }, "Vetoed")}>Agree</BandButton>
-            <BandButton onClick={() => void send({ type: "veto:answer", agree: false }, "Veto refused")}>Refuse</BandButton>
+            <BandButton onClick={() => send({ type: "veto:answer", agree: true })} detail="Bin both">
+              Agree
+            </BandButton>
+            <BandButton onClick={() => send({ type: "veto:answer", agree: false })} detail="They must pick">
+              Refuse
+            </BandButton>
           </>
         ) : (
-          waiting(nameOf(president))
+          waiting(president, "deciding")
         );
       case "power":
-        if (!youArePresident) return waiting(nameOf(president));
-        if (power === "peek") return <BandButton onClick={() => void send({ type: "peek:done" }, "Back on the deck")}>Done peeking</BandButton>;
+        if (!youArePresident) return waiting(president, "deciding");
+        if (power === "peek") return <BandButton onClick={() => send({ type: "peek:done" }, "Back on the deck")}>Done peeking</BandButton>;
         return (
           <BandButton
             disabled={!chosen}
-            onClick={() => chosen && power && void send({ type: power, targetId: chosen } as ShAction, "Done")}
+            onClick={() => chosen && power && send({ type: power, targetId: chosen } as ShAction)}
+            detail={power === "execute" && target ? "No undoing this one" : undefined}
           >
-            {target ? `${POWER_LABEL[power!]}: ${target}` : "Pick a player"}
+            {!target ? "Pick a player" : power === "execute" ? `Shoot ${target}` : power === "investigate" ? `Check ${target}` : `Appoint ${target}`}
           </BandButton>
         );
       default:
@@ -419,132 +407,96 @@ export function SecretHitlerRoomScreen({
   }
 
   const head = headline();
-  const lastVote = round?.lastVote;
+  const panel = privatePanel();
 
   return (
-    <div {...theme(PAGE)} className="mb-stage flex h-dvh flex-col">
-      <TapToast message={toast} />
-      <RematchCountdown key={state.startsAt ?? "idle"} startsAt={state.startsAt} palette={PAGE} />
-      <PhaseCurtain beat={beat && curtain === newsKey ? { ...beat, id: newsKey } : null} palette={PAGE} onDone={lift} />
-      <div className="mb-label mb-label-bleed min-h-0 flex-1">
-        <PaletteGrain palette={PAGE} tone="ink" className="absolute inset-0" />
-        <div {...theme(PAGE, { flipped: true })} className="mb-label-field relative flex min-h-0 flex-1 flex-col">
-          <h1 className="sr-only">Secret Hitler</h1>
-          <PageCorners
-            room={state.players}
-            extra={
-              <>
-                <SideDrawer label="How to play" icon="?" title="How to play" className="mb-square-btn mb-display-sm text-2xl">
-                  <SecretHitlerRules />
-                </SideDrawer>
-                <SideDrawer
-                  label="Room"
-                  icon={<Settings className="size-5" strokeWidth={2.5} aria-hidden />}
-                  title={`Room ${state.code}`}
-                  className="mb-square-btn"
-                >
-                  {isHost && round && !over ? (
-                    <div className="space-y-1.5">
-                      <Button variant="secondary" size="sm" onClick={() => hostDo(room.abort, "Game called off")}>
-                        Call it off
-                      </Button>
-                      <p className="text-sm opacity-70">Ends this game with no winner, and shows every card.</p>
-                    </div>
-                  ) : null}
-                  {isHost && state.players.length > 1 ? (
-                    <div className="space-y-2">
-                      <p className="mb-caps text-sm opacity-60">Show someone the door</p>
-                      <div className="flex flex-wrap gap-2">
-                        {state.players
-                          .filter((p) => p.id !== state.you)
-                          .map((p) => (
-                            <Button
-                              key={p.id}
-                              variant="tertiary"
-                              size="sm"
-                              onClick={() => hostDo(() => room.kick(p.id), `${p.name} has left the building`)}
-                            >
-                              {p.name}
-                            </Button>
-                          ))}
-                      </div>
-                      <p className="text-sm opacity-70">
-                        For someone who has actually gone home. Mid-game it ends the game, because their secret role
-                        leaves with them.
-                      </p>
-                    </div>
-                  ) : null}
-                  <Button variant="tertiary" size="sm" onClick={room.leave}>
-                    Leave the room
-                  </Button>
-                </SideDrawer>
-              </>
-            }
+    <>
+      <RoomStage
+        title="Secret Hitler"
+        palette={PAGE}
+        players={state.players}
+        startsAt={state.startsAt}
+        toast={stage.toast}
+        beat={beat && moment && curtain.raised ? { ...beat, id: moment } : null}
+        onLift={curtain.lift}
+        rules={<SecretHitlerRules />}
+        menu={
+          <RoomMenu
+            code={state.code}
+            players={state.players}
+            you={state.you}
+            isHost={isHost}
+            live={live}
+            callOff="Ends this game with no winner, and shows every card."
+            kickCost="It ends the game, because their secret role leaves with them."
+            leaveCost="It ends the game for everyone, because your secret role leaves with you."
+            onAbort={() => void stage.tell(room.abort(), "Game called off")}
+            onKick={(p) => void stage.tell(room.kick(p.id), `${p.name} has left the building`)}
+            onLeave={() => void room.leave()}
           />
-
-          <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-16 pb-44 sm:px-8">
-            {lobby ? (
-              <RoomLobby code={state.code} players={state.players} minPlayers={state.minPlayers} maxPlayers={state.maxPlayers}>
-                {state.players.length >= state.minPlayers ? (
-                  <p className="mb-caps text-sm">{shMixLine(state.players.length)}</p>
-                ) : null}
-                <Button
-                  variant="tertiary"
-                  size="sm"
-                  onClick={() => {
-                    void navigator.clipboard
-                      ?.writeText(`${window.location.origin}/secret-hitler/new?code=${state.code}`)
-                      .then(() => setToast("Link copied. Send it to the table."));
-                  }}
-                >
-                  Copy invite link
-                </Button>
-              </RoomLobby>
-            ) : (
-              <div className="mx-auto flex w-full max-w-md flex-col gap-5 lg:grid lg:max-w-5xl lg:grid-cols-2 lg:gap-x-8">
-                <header className="space-y-1.5 text-center lg:col-span-2">
-                  <p className="mb-caps text-[0.55rem] opacity-60">
-                    Room {state.code}
-                    {reconnecting ? " · reconnecting" : ""}
-                  </p>
-                  <h2 className="mb-display mb-shadow text-4xl leading-none text-balance">{head.title}</h2>
-                  <p className="text-sm font-semibold opacity-85">{head.line}</p>
-                </header>
-                <div className={cn("space-y-5", picking && "order-3 lg:order-none")}>
-                  {your ? <RoleCard your={your} nameOf={nameOf} /> : null}
-                  {privatePanel()}
-                  <PolicyBoard
-                    board={round.board}
-                    liberal={round.liberal}
-                    fascist={round.fascist}
-                    tracker={round.tracker}
-                    deckCount={round.deckCount}
-                    discardCount={round.discardCount}
-                  />
-                </div>
-                <div className={cn("space-y-3", picking && "order-2 lg:order-none")}>
-                  <SeatBoard slips={slips} palette={PAGE} onSelect={choose} />
-                  {lastVote ? (
-                    <section className="border-t-[length:var(--rule-thin)] border-current pt-2 text-sm">
-                      <h3 className="mb-caps text-xs">
-                        Last vote · {nameOf(lastVote.president)} and {nameOf(lastVote.chancellor)} ·{" "}
-                        {lastVote.passed ? "elected" : "rejected"}
-                      </h3>
-                      <p className="font-semibold">
-                        Ja: {lastVote.ballots.filter((b) => b.ja).map((b) => nameOf(b.voterId)).join(", ") || "nobody"}
-                      </p>
-                      <p className="font-semibold">
-                        Nein: {lastVote.ballots.filter((b) => !b.ja).map((b) => nameOf(b.voterId)).join(", ") || "nobody"}
-                      </p>
-                    </section>
-                  ) : null}
-                </div>
-              </div>
-            )}
+        }
+        strip={
+          <>
+            {round && your && live ? (
+              <HoldToPeek shape="bar" label="Hold to see your role">
+                <RoleCard your={your} nameOf={nameOf} />
+              </HoldToPeek>
+            ) : null}
+            {!stage.cutOff && live ? <SleeperStrip names={asleep} rescue={rescue} /> : null}
+          </>
+        }
+        band={band()}
+      >
+        {!round ? (
+          <RoomLobby
+            code={state.code}
+            players={state.players}
+            minPlayers={state.minPlayers}
+            maxPlayers={state.maxPlayers}
+            palette={PAGE}
+            invite={Boolean(room.join)}
+            onToast={stage.setToast}
+          >
+            {state.players.length >= state.minPlayers ? <p className="mb-caps text-sm">{shMixLine(state.players.length)}</p> : null}
+          </RoomLobby>
+        ) : (
+          <div className="mx-auto flex w-full max-w-md flex-col gap-5 lg:grid lg:max-w-5xl lg:grid-cols-2 lg:gap-x-8">
+            <div className="lg:col-span-2">
+              <StageHeader when={over ? "Game over" : `Government ${round.terms.length + (phase === "nominate" || voting ? 1 : 0)}`} title={head.title}>
+                {head.line}
+              </StageHeader>
+            </div>
+            <div className={cn("space-y-5", picking && "order-last lg:order-none")}>
+              {panel}
+              {over || picking || panel ? null : (
+                <Ticket
+                  president={nameOf(president)}
+                  chancellor={phase !== "nominate" && chancellor ? nameOf(chancellor) : null}
+                  elected={!voting && phase !== "nominate"}
+                  palette={PAGE}
+                />
+              )}
+              <PolicyBoard
+                board={round.board}
+                liberal={round.liberal}
+                fascist={round.fascist}
+                tracker={round.tracker}
+                deckCount={round.deckCount}
+                discardCount={round.discardCount}
+              />
+            </div>
+            <div className="space-y-5">
+              <SeatBoard slips={slips} palette={PAGE} onSelect={choose} />
+              <PaperTrail terms={round.terms} nameOf={nameOf} />
+            </div>
           </div>
-        </div>
-        <div className="relative flex">{band()}</div>
-      </div>
-    </div>
+        )}
+      </RoomStage>
+      {live && your && card.fresh && !curtain.raised ? (
+        <DealScreen name={nameOf(state.you)} palette={PAGE} onDone={card.done}>
+          <RoleCard your={your} nameOf={nameOf} className="w-full" />
+        </DealScreen>
+      ) : null}
+    </>
   );
 }
