@@ -1,6 +1,6 @@
 # Games Paglu
 
-`gamespaglu.com` — your phone as the aid for games played **in person**. Sibling of
+`games.officepaglu.com` — your phone as the aid for games played **in person**. Sibling of
 [officepaglu.com](https://officepaglu.com).
 
 Full spec lives in the Obsidian vault: `Cards/Games Paglu Spec.md`.
