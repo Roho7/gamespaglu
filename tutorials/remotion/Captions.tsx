@@ -44,6 +44,7 @@ export const Captions = ({ words, at, tagged }: { words: Word[]; at: CaptionPlac
   if (pages.length === 0) return null;
   const pageIndex = Math.max(0, pages.findLastIndex((p) => p[0].startSec <= t));
   const page = pages[pageIndex];
+  if (t < words[0].startSec - 0.2) return null;
   const currentIndex = page.findLastIndex((w) => w.startSec <= t);
   const since = frame - Math.round(page[0].startSec * fps);
   const enter = pageIndex === 0 ? 1 : interpolate(since, [0, FADE_FRAMES], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });

@@ -2,7 +2,7 @@ import { staticFile } from "remotion";
 import type { z } from "zod";
 
 import { AudioManifest, Dialogue, type Line, Markers, type Palette, type Screen, scriptWords, type Word } from "../pipeline/schema";
-import { lineTimes } from "../pipeline/timing";
+import { lineTimes,titleLeadSec } from "../pipeline/timing";
 import { FPS, MIAMI } from "./theme";
 import { canPan, scaleFor, zoomedSpan, zoomEnd, zoomStart,type ZoomWindow } from "./zoom";
 
@@ -25,6 +25,7 @@ export type TimedLine = {
   startFrame: number;
   frames: number;
   audioFile: string | null;
+  audioFrom: number;
   words: Word[];
   segments: Segment[];
   zooms: ZoomWindow[];
@@ -83,7 +84,8 @@ export async function loadTutorial(): Promise<TutorialData> {
     if (clip.words.length !== scriptWords(line.text).length) {
       throw new Error(`audio manifest words for ${line.id} are stale, rerun voice`);
     }
-    return clip;
+    const lead = titleLeadSec(line);
+    return { ...clip, words: clip.words.map((w) => ({ ...w, startSec: w.startSec + lead, endSec: w.endSec + lead })) };
   });
   const placed = lineTimes(dialogue.lines, (line) => clipById.get(line.id)!.durationSec, FPS);
 
@@ -131,6 +133,7 @@ export async function loadTutorial(): Promise<TutorialData> {
       startFrame,
       frames,
       audioFile: clip.file,
+      audioFrom: Math.round(titleLeadSec(line) * FPS),
       words: clip.words,
       segments,
       zooms,

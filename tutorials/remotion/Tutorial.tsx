@@ -7,8 +7,10 @@ import { GraphicCard } from "./GraphicCard";
 import type { TutorialProps } from "./Root";
 import { ScreenTag } from "./ScreenTag";
 import { SectionLabel } from "./SectionLabel";
+import { Slides } from "./Slides";
 import { TalkScene } from "./TalkScene";
 import { HEIGHT, PaletteContext, WIDTH } from "./theme";
+import { TitleCard } from "./TitleCard";
 import { framingAt, type ZoomWindow } from "./zoom";
 
 const Zoomed = ({ zooms, children }: { zooms: ZoomWindow[]; children: React.ReactNode }) => {
@@ -43,11 +45,17 @@ export const Tutorial = ({ data }: TutorialProps) => {
                   roleColors={data.dialogue.roleColors}
                 />
               ) : null}
+              <Slides slides={scene.slides ?? []} words={timed.words} roleColors={data.dialogue.roleColors} />
+              {scene.title ? <TitleCard title={scene.title} words={timed.words} /> : null}
               {scene.graphic ? <GraphicCard graphic={scene.graphic} /> : null}
               {scene.callout ? <Callout text={scene.callout} /> : null}
               <SectionLabel label={data.dialogue.sectionLabels?.[section] ?? section} />
               <Captions words={timed.words} at={timed.captionAt} tagged={timed.tagged} />
-              {timed.audioFile ? <Audio src={staticFile(`audio/${timed.audioFile}`)} /> : null}
+              {timed.audioFile ? (
+                <Sequence from={timed.audioFrom} layout="none">
+                  <Audio src={staticFile(`audio/${timed.audioFile}`)} />
+                </Sequence>
+              ) : null}
             </Sequence>
           );
         })}

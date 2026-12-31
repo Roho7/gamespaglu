@@ -1,6 +1,7 @@
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
 import type { Palette, Talk, Word } from "../pipeline/schema";
+import { Card, halftone, type RoleColors, usePop } from "./comic";
 import { Face } from "./Face";
 import { DISPLAY } from "./fonts";
 import { usePalette } from "./theme";
@@ -8,27 +9,15 @@ import { usePalette } from "./theme";
 type Say = Talk["says"][number];
 type Person = Talk["people"][number];
 type Side = "left" | "right";
-type RoleColors = Record<string, string>;
+
 
 const FACE_SIZE = 350;
 const SPEAKING_FRAMES = 40;
-const POP = { damping: 11, stiffness: 190 };
 
 const PANELS: Record<Side, { clip: string; top: number }> = {
   left: { clip: "polygon(0 0, 100% 0, 100% 38%, 0 45%)", top: 130 },
   right: { clip: "polygon(0 45%, 100% 38%, 100% 74%, 0 74%)", top: 880 },
 };
-
-const halftone = (ink: string) => ({
-  backgroundImage: `radial-gradient(${ink}55 26%, transparent 28%)`,
-  backgroundSize: "26px 26px",
-});
-
-function usePop(at: number, settled = false) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  return settled ? 1 : spring({ frame: frame - at, fps, config: POP });
-}
 
 const Bubble = ({ say, at, settled, side, roleColors }: { say: Say; at: number; settled: boolean; side: Side; roleColors: RoleColors }) => {
   const palette = usePalette();
@@ -81,28 +70,6 @@ const Bubble = ({ say, at, settled, side, roleColors }: { say: Say; at: number; 
           </div>
         ) : null}
       </div>
-    </div>
-  );
-};
-
-const Card = ({ label, color, at, settled }: { label: string; color?: string; at: number; settled: boolean }) => {
-  const palette = usePalette();
-  const pop = usePop(at, settled);
-  return (
-    <div
-      style={{
-        width: 160,
-        height: 196,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: color ?? palette.base,
-        border: `6px solid ${palette.shadow}`,
-        fontSize: 48,
-        transform: `rotateY(${(1 - pop) * 90}deg) translateY(${(1 - pop) * -30}px)`,
-      }}
-    >
-      {label}
     </div>
   );
 };
