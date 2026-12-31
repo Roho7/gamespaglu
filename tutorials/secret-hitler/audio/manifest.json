@@ -804,249 +804,249 @@
     {
       "id": "vote-2",
       "file": "vote-2.wav",
-      "durationSec": 6.265417,
+      "durationSec": 4.742104,
       "words": [
         {
           "text": "Now",
           "startSec": 0.05,
-          "endSec": 0.22
+          "endSec": 0.25
         },
         {
           "text": "the",
-          "startSec": 0.22,
-          "endSec": 0.44
+          "startSec": 0.25,
+          "endSec": 0.55
         },
         {
           "text": "whole",
-          "startSec": 0.44,
-          "endSec": 0.81
+          "startSec": 0.55,
+          "endSec": 0.94
         },
         {
           "text": "table",
-          "startSec": 0.81,
-          "endSec": 1.24
+          "startSec": 0.94,
+          "endSec": 1.34
         },
         {
           "text": "votes",
-          "startSec": 1.24,
-          "endSec": 1.55
+          "startSec": 1.34,
+          "endSec": 1.93
         },
         {
           "text": "on",
-          "startSec": 1.55,
-          "endSec": 1.69
+          "startSec": 1.93,
+          "endSec": 2.32
         },
         {
           "text": "them.",
-          "startSec": 1.69,
-          "endSec": 2.5
+          "startSec": 2.03,
+          "endSec": 2.03
         },
         {
           "text": "Ja",
-          "startSec": 2.5,
-          "endSec": 2.84
+          "startSec": 2.32,
+          "endSec": 2.67
         },
         {
           "text": "is",
-          "startSec": 2.84,
-          "endSec": 3.45
+          "startSec": 2.67,
+          "endSec": 2.9
         },
         {
           "text": "yes,",
-          "startSec": 3.45,
-          "endSec": 4.82
+          "startSec": 2.9,
+          "endSec": 3.57
         },
         {
           "text": "Nein",
-          "startSec": 4.82,
-          "endSec": 5.45
+          "startSec": 3.57,
+          "endSec": 3.98
         },
         {
           "text": "is",
-          "startSec": 5.45,
-          "endSec": 5.48
+          "startSec": 3.98,
+          "endSec": 4.21
         },
         {
           "text": "no.",
-          "startSec": 5.48,
-          "endSec": 6.16
+          "startSec": 4.21,
+          "endSec": 4.742104
         }
       ]
     },
     {
       "id": "vote-3",
       "file": "vote-3.wav",
-      "durationSec": 11.143438,
+      "durationSec": 12.957458,
       "words": [
         {
           "text": "If",
           "startSec": 0.05,
-          "endSec": 0.22
+          "endSec": 0.2
         },
         {
           "text": "more",
-          "startSec": 0.22,
-          "endSec": 0.52
+          "startSec": 0.2,
+          "endSec": 0.5
         },
         {
           "text": "than",
-          "startSec": 0.52,
-          "endSec": 0.88
+          "startSec": 0.5,
+          "endSec": 0.8
         },
         {
           "text": "half",
-          "startSec": 0.88,
-          "endSec": 1.22
+          "startSec": 0.8,
+          "endSec": 1.12
         },
         {
           "text": "say",
-          "startSec": 1.22,
-          "endSec": 1.65
+          "startSec": 1.12,
+          "endSec": 1.36
         },
         {
           "text": "Ja,",
-          "startSec": 1.6284169999999998,
-          "endSec": 1.768417
+          "startSec": 1.36,
+          "endSec": 2.07
         },
         {
           "text": "they're",
-          "startSec": 2.2,
-          "endSec": 2.92
+          "startSec": 2.07,
+          "endSec": 3
         },
         {
           "text": "in.",
-          "startSec": 2.92,
-          "endSec": 3.2
+          "startSec": 3,
+          "endSec": 4.28
         },
         {
           "text": "If",
-          "startSec": 3.2,
-          "endSec": 3.43
+          "startSec": 4.28,
+          "endSec": 4.46
         },
         {
           "text": "not,",
-          "startSec": 3.43,
-          "endSec": 4
+          "startSec": 4.46,
+          "endSec": 5.18
         },
         {
           "text": "the",
-          "startSec": 4,
-          "endSec": 4.05
+          "startSec": 4.580417,
+          "endSec": 4.790417
         },
         {
           "text": "next",
-          "startSec": 4.05,
-          "endSec": 4.32
+          "startSec": 5.27,
+          "endSec": 5.65
         },
         {
           "text": "person",
-          "startSec": 4.32,
-          "endSec": 4.81
+          "startSec": 5.65,
+          "endSec": 6.1
         },
         {
           "text": "gets",
-          "startSec": 4.81,
-          "endSec": 5.15
+          "startSec": 6.1,
+          "endSec": 6.58
         },
         {
           "text": "to",
-          "startSec": 5.15,
-          "endSec": 5.32
+          "startSec": 6.58,
+          "endSec": 6.65
         },
         {
           "text": "be",
-          "startSec": 5.32,
-          "endSec": 5.45
+          "startSec": 6.65,
+          "endSec": 6.83
         },
         {
           "text": "President.",
-          "startSec": 5.45,
-          "endSec": 6.24
+          "startSec": 6.83,
+          "endSec": 7.72
         },
         {
           "text": "And",
-          "startSec": 6.24,
-          "endSec": 6.62
+          "startSec": 7.72,
+          "endSec": 8.13
         },
         {
           "text": "if",
-          "startSec": 6.62,
-          "endSec": 6.64
+          "startSec": 8.13,
+          "endSec": 8.15
         },
         {
           "text": "three",
-          "startSec": 6.64,
-          "endSec": 7.03
+          "startSec": 8.15,
+          "endSec": 8.62
         },
         {
           "text": "votes",
-          "startSec": 7.03,
-          "endSec": 7.42
+          "startSec": 8.62,
+          "endSec": 9.01
         },
         {
           "text": "fail",
-          "startSec": 7.42,
-          "endSec": 7.73
+          "startSec": 9.01,
+          "endSec": 9.35
         },
         {
           "text": "in",
-          "startSec": 7.73,
-          "endSec": 7.89
+          "startSec": 9.35,
+          "endSec": 9.52
         },
         {
           "text": "a",
-          "startSec": 7.89,
-          "endSec": 7.97
+          "startSec": 9.52,
+          "endSec": 9.61
         },
         {
           "text": "row,",
-          "startSec": 7.97,
-          "endSec": 8.24
+          "startSec": 9.61,
+          "endSec": 10.08
         },
         {
           "text": "the",
-          "startSec": 8.24,
-          "endSec": 8.47
+          "startSec": 10.08,
+          "endSec": 10.38
         },
         {
           "text": "top",
-          "startSec": 8.47,
-          "endSec": 8.71
+          "startSec": 10.38,
+          "endSec": 10.68
         },
         {
           "text": "policy",
-          "startSec": 8.71,
-          "endSec": 9.16
+          "startSec": 10.68,
+          "endSec": 11.27
         },
         {
           "text": "in",
-          "startSec": 9.16,
-          "endSec": 9.31
+          "startSec": 11.27,
+          "endSec": 11.47
         },
         {
           "text": "the",
-          "startSec": 9.31,
-          "endSec": 9.54
+          "startSec": 11.47,
+          "endSec": 11.77
         },
         {
           "text": "deck",
-          "startSec": 9.54,
-          "endSec": 9.85
+          "startSec": 11.77,
+          "endSec": 12.17
         },
         {
           "text": "passes",
-          "startSec": 9.85,
-          "endSec": 10.31
+          "startSec": 12.17,
+          "endSec": 12.62
         },
         {
           "text": "by",
-          "startSec": 10.31,
-          "endSec": 10.46
+          "startSec": 12.62,
+          "endSec": 12.95
         },
         {
           "text": "itself.",
-          "startSec": 10.46,
-          "endSec": 11.143438
+          "startSec": 12.95,
+          "endSec": 12.957458
         }
       ]
     },
@@ -2458,5 +2458,5 @@
       ]
     }
   ],
-  "totalSec": 190.489
+  "totalSec": 190.78
 }
