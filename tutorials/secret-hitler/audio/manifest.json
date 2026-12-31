@@ -1,0 +1,2462 @@
+{
+  "voice": {
+    "provider": "higgsfield",
+    "model": "seed_audio",
+    "voiceType": "preset",
+    "voiceId": "a3ce02fe-4d3e-55bc-b4d4-a4801b9acdb4",
+    "voiceName": "Juno"
+  },
+  "source": "higgsfield",
+  "timing": "whisper",
+  "lines": [
+    {
+      "id": "intro-1",
+      "file": "intro-1.wav",
+      "durationSec": 12.563042,
+      "words": [
+        {
+          "text": "This",
+          "startSec": 0.07,
+          "endSec": 0.37
+        },
+        {
+          "text": "is",
+          "startSec": 0.37,
+          "endSec": 0.56
+        },
+        {
+          "text": "a",
+          "startSec": 0.56,
+          "endSec": 0.65
+        },
+        {
+          "text": "game",
+          "startSec": 0.65,
+          "endSec": 1.06
+        },
+        {
+          "text": "about",
+          "startSec": 1.06,
+          "endSec": 1.59
+        },
+        {
+          "text": "lying",
+          "startSec": 1.59,
+          "endSec": 2.11
+        },
+        {
+          "text": "to",
+          "startSec": 2.11,
+          "endSec": 2.35
+        },
+        {
+          "text": "your",
+          "startSec": 2.35,
+          "endSec": 2.83
+        },
+        {
+          "text": "friends.",
+          "startSec": 2.83,
+          "endSec": 3.7
+        },
+        {
+          "text": "Everyone",
+          "startSec": 3.7,
+          "endSec": 4.49
+        },
+        {
+          "text": "gets",
+          "startSec": 4.49,
+          "endSec": 4.89
+        },
+        {
+          "text": "a",
+          "startSec": 4.89,
+          "endSec": 5
+        },
+        {
+          "text": "secret",
+          "startSec": 5,
+          "endSec": 5.58
+        },
+        {
+          "text": "side,",
+          "startSec": 5.58,
+          "endSec": 6.25
+        },
+        {
+          "text": "Liberal",
+          "startSec": 6.25,
+          "endSec": 7.26
+        },
+        {
+          "text": "or",
+          "startSec": 7.26,
+          "endSec": 7.53
+        },
+        {
+          "text": "Fascist,",
+          "startSec": 7.53,
+          "endSec": 8.7
+        },
+        {
+          "text": "and",
+          "startSec": 8.7,
+          "endSec": 9.1
+        },
+        {
+          "text": "one",
+          "startSec": 9.1,
+          "endSec": 9.48
+        },
+        {
+          "text": "of",
+          "startSec": 9.48,
+          "endSec": 9.79
+        },
+        {
+          "text": "the",
+          "startSec": 9.79,
+          "endSec": 10.13
+        },
+        {
+          "text": "Fascists",
+          "startSec": 10.13,
+          "endSec": 11.18
+        },
+        {
+          "text": "is",
+          "startSec": 11.18,
+          "endSec": 11.94
+        },
+        {
+          "text": "Hitler.",
+          "startSec": 11.94,
+          "endSec": 12.563042
+        }
+      ]
+    },
+    {
+      "id": "intro-2",
+      "file": "intro-2.wav",
+      "durationSec": 12.852313,
+      "words": [
+        {
+          "text": "The",
+          "startSec": 0.06,
+          "endSec": 0.25
+        },
+        {
+          "text": "Fascists",
+          "startSec": 0.25,
+          "endSec": 0.93
+        },
+        {
+          "text": "know",
+          "startSec": 0.93,
+          "endSec": 1.27
+        },
+        {
+          "text": "who's",
+          "startSec": 1.27,
+          "endSec": 1.69
+        },
+        {
+          "text": "on",
+          "startSec": 1.69,
+          "endSec": 1.86
+        },
+        {
+          "text": "their",
+          "startSec": 1.86,
+          "endSec": 2.28
+        },
+        {
+          "text": "team.",
+          "startSec": 2.28,
+          "endSec": 2.92
+        },
+        {
+          "text": "The",
+          "startSec": 2.92,
+          "endSec": 3.17
+        },
+        {
+          "text": "Liberals",
+          "startSec": 3.17,
+          "endSec": 3.84
+        },
+        {
+          "text": "don't",
+          "startSec": 3.84,
+          "endSec": 4.32
+        },
+        {
+          "text": "know",
+          "startSec": 4.32,
+          "endSec": 4.58
+        },
+        {
+          "text": "anything.",
+          "startSec": 4.58,
+          "endSec": 5.28
+        },
+        {
+          "text": "So",
+          "startSec": 5.28,
+          "endSec": 5.4
+        },
+        {
+          "text": "the",
+          "startSec": 5.4,
+          "endSec": 5.58
+        },
+        {
+          "text": "Liberals",
+          "startSec": 5.58,
+          "endSec": 6.05
+        },
+        {
+          "text": "have",
+          "startSec": 6.05,
+          "endSec": 6.29
+        },
+        {
+          "text": "to",
+          "startSec": 6.29,
+          "endSec": 6.41
+        },
+        {
+          "text": "figure",
+          "startSec": 6.41,
+          "endSec": 6.76
+        },
+        {
+          "text": "out",
+          "startSec": 6.76,
+          "endSec": 7.09
+        },
+        {
+          "text": "who",
+          "startSec": 7.09,
+          "endSec": 7.24
+        },
+        {
+          "text": "they",
+          "startSec": 7.24,
+          "endSec": 7.61
+        },
+        {
+          "text": "can",
+          "startSec": 7.61,
+          "endSec": 7.9
+        },
+        {
+          "text": "trust,",
+          "startSec": 7.9,
+          "endSec": 8.36
+        },
+        {
+          "text": "and",
+          "startSec": 8.36,
+          "endSec": 8.78
+        },
+        {
+          "text": "the",
+          "startSec": 8.78,
+          "endSec": 8.96
+        },
+        {
+          "text": "Fascists",
+          "startSec": 8.96,
+          "endSec": 9.84
+        },
+        {
+          "text": "have",
+          "startSec": 9.84,
+          "endSec": 10.15
+        },
+        {
+          "text": "to",
+          "startSec": 10.15,
+          "endSec": 10.35
+        },
+        {
+          "text": "look",
+          "startSec": 10.35,
+          "endSec": 10.75
+        },
+        {
+          "text": "very,",
+          "startSec": 10.75,
+          "endSec": 11.52
+        },
+        {
+          "text": "very",
+          "startSec": 11.52,
+          "endSec": 11.7
+        },
+        {
+          "text": "trustworthy.",
+          "startSec": 11.7,
+          "endSec": 12.852313
+        }
+      ]
+    },
+    {
+      "id": "cards-1",
+      "file": "cards-1.wav",
+      "durationSec": 9.447,
+      "words": [
+        {
+          "text": "First,",
+          "startSec": 0.15,
+          "endSec": 0.93
+        },
+        {
+          "text": "everybody",
+          "startSec": 0.93,
+          "endSec": 1.49
+        },
+        {
+          "text": "gets",
+          "startSec": 1.49,
+          "endSec": 1.85
+        },
+        {
+          "text": "a",
+          "startSec": 1.85,
+          "endSec": 1.95
+        },
+        {
+          "text": "secret",
+          "startSec": 1.95,
+          "endSec": 2.45
+        },
+        {
+          "text": "card.",
+          "startSec": 2.45,
+          "endSec": 3.2
+        },
+        {
+          "text": "There",
+          "startSec": 3.2,
+          "endSec": 3.62
+        },
+        {
+          "text": "are",
+          "startSec": 3.62,
+          "endSec": 3.79
+        },
+        {
+          "text": "seven",
+          "startSec": 3.79,
+          "endSec": 4.16
+        },
+        {
+          "text": "of",
+          "startSec": 4.16,
+          "endSec": 4.31
+        },
+        {
+          "text": "us",
+          "startSec": 4.31,
+          "endSec": 4.49
+        },
+        {
+          "text": "tonight,",
+          "startSec": 4.49,
+          "endSec": 5
+        },
+        {
+          "text": "so",
+          "startSec": 5,
+          "endSec": 5.18
+        },
+        {
+          "text": "that's",
+          "startSec": 5.18,
+          "endSec": 5.94
+        },
+        {
+          "text": "four",
+          "startSec": 5.94,
+          "endSec": 6.1
+        },
+        {
+          "text": "Liberals,",
+          "startSec": 6.1,
+          "endSec": 7.08
+        },
+        {
+          "text": "two",
+          "startSec": 7.08,
+          "endSec": 7.42
+        },
+        {
+          "text": "Fascists,",
+          "startSec": 7.42,
+          "endSec": 8.57
+        },
+        {
+          "text": "and",
+          "startSec": 8.57,
+          "endSec": 8.77
+        },
+        {
+          "text": "one",
+          "startSec": 8.77,
+          "endSec": 8.97
+        },
+        {
+          "text": "Hitler.",
+          "startSec": 8.97,
+          "endSec": 9.447
+        }
+      ]
+    },
+    {
+      "id": "cards-2",
+      "file": "cards-2.wav",
+      "durationSec": 11.119521,
+      "words": [
+        {
+          "text": "Asha's",
+          "startSec": 0.07,
+          "endSec": 0.48
+        },
+        {
+          "text": "a",
+          "startSec": 0.48,
+          "endSec": 0.55
+        },
+        {
+          "text": "Liberal.",
+          "startSec": 0.55,
+          "endSec": 1.5
+        },
+        {
+          "text": "Kiko's",
+          "startSec": 1.5,
+          "endSec": 2.04
+        },
+        {
+          "text": "a",
+          "startSec": 2.04,
+          "endSec": 2.08
+        },
+        {
+          "text": "Fascist,",
+          "startSec": 2.08,
+          "endSec": 2.95
+        },
+        {
+          "text": "so",
+          "startSec": 2.95,
+          "endSec": 3.13
+        },
+        {
+          "text": "he",
+          "startSec": 3.13,
+          "endSec": 3.19
+        },
+        {
+          "text": "knows",
+          "startSec": 3.19,
+          "endSec": 3.56
+        },
+        {
+          "text": "Sam",
+          "startSec": 3.56,
+          "endSec": 3.76
+        },
+        {
+          "text": "is",
+          "startSec": 3.76,
+          "endSec": 3.85
+        },
+        {
+          "text": "the",
+          "startSec": 3.85,
+          "endSec": 4
+        },
+        {
+          "text": "other",
+          "startSec": 4,
+          "endSec": 4.54
+        },
+        {
+          "text": "one,",
+          "startSec": 4.54,
+          "endSec": 4.99
+        },
+        {
+          "text": "and",
+          "startSec": 4.99,
+          "endSec": 5.14
+        },
+        {
+          "text": "he",
+          "startSec": 5.14,
+          "endSec": 5.19
+        },
+        {
+          "text": "knows",
+          "startSec": 5.19,
+          "endSec": 5.4
+        },
+        {
+          "text": "Ben",
+          "startSec": 5.4,
+          "endSec": 5.68
+        },
+        {
+          "text": "is",
+          "startSec": 5.68,
+          "endSec": 5.79
+        },
+        {
+          "text": "Hitler.",
+          "startSec": 5.79,
+          "endSec": 6.32
+        },
+        {
+          "text": "The",
+          "startSec": 6.32,
+          "endSec": 7.13
+        },
+        {
+          "text": "funny",
+          "startSec": 6.42,
+          "endSec": 6.42
+        },
+        {
+          "text": "thing",
+          "startSec": 7.2,
+          "endSec": 7.65
+        },
+        {
+          "text": "is,",
+          "startSec": 7.65,
+          "endSec": 8.04
+        },
+        {
+          "text": "Ben",
+          "startSec": 8.04,
+          "endSec": 8.4
+        },
+        {
+          "text": "has",
+          "startSec": 8.4,
+          "endSec": 8.64
+        },
+        {
+          "text": "no",
+          "startSec": 8.64,
+          "endSec": 8.89
+        },
+        {
+          "text": "idea",
+          "startSec": 8.89,
+          "endSec": 9.25
+        },
+        {
+          "text": "who's",
+          "startSec": 9.25,
+          "endSec": 9.75
+        },
+        {
+          "text": "on",
+          "startSec": 9.75,
+          "endSec": 9.95
+        },
+        {
+          "text": "his",
+          "startSec": 9.95,
+          "endSec": 10.25
+        },
+        {
+          "text": "side.",
+          "startSec": 10.25,
+          "endSec": 11.04
+        }
+      ]
+    },
+    {
+      "id": "cards-3",
+      "file": "cards-3.wav",
+      "durationSec": 6.524521,
+      "words": [
+        {
+          "text": "The",
+          "startSec": 0.06,
+          "endSec": 0.31
+        },
+        {
+          "text": "Liberals",
+          "startSec": 0.31,
+          "endSec": 1.04
+        },
+        {
+          "text": "win",
+          "startSec": 1.04,
+          "endSec": 1.27
+        },
+        {
+          "text": "by",
+          "startSec": 1.27,
+          "endSec": 1.53
+        },
+        {
+          "text": "passing",
+          "startSec": 1.53,
+          "endSec": 2.09
+        },
+        {
+          "text": "five",
+          "startSec": 2.09,
+          "endSec": 2.45
+        },
+        {
+          "text": "Liberal",
+          "startSec": 2.45,
+          "endSec": 3.88
+        },
+        {
+          "text": "policies.",
+          "startSec": 3.88,
+          "endSec": 4
+        },
+        {
+          "text": "The",
+          "startSec": 4,
+          "endSec": 4.23
+        },
+        {
+          "text": "Fascists",
+          "startSec": 4.23,
+          "endSec": 4.85
+        },
+        {
+          "text": "win",
+          "startSec": 4.85,
+          "endSec": 5.06
+        },
+        {
+          "text": "by",
+          "startSec": 5.06,
+          "endSec": 5.28
+        },
+        {
+          "text": "passing",
+          "startSec": 5.28,
+          "endSec": 5.76
+        },
+        {
+          "text": "six",
+          "startSec": 5.76,
+          "endSec": 5.98
+        },
+        {
+          "text": "of",
+          "startSec": 5.98,
+          "endSec": 6.13
+        },
+        {
+          "text": "their",
+          "startSec": 6.13,
+          "endSec": 6.52
+        },
+        {
+          "text": "own.",
+          "startSec": 6.52,
+          "endSec": 6.524521
+        }
+      ]
+    },
+    {
+      "id": "vote-1",
+      "file": "vote-1.wav",
+      "durationSec": 10.638542,
+      "words": [
+        {
+          "text": "Every",
+          "startSec": 0.05,
+          "endSec": 0.4
+        },
+        {
+          "text": "round",
+          "startSec": 0.4,
+          "endSec": 0.82
+        },
+        {
+          "text": "needs",
+          "startSec": 0.82,
+          "endSec": 1.23
+        },
+        {
+          "text": "a",
+          "startSec": 1.23,
+          "endSec": 1.35
+        },
+        {
+          "text": "President",
+          "startSec": 1.35,
+          "endSec": 2.09
+        },
+        {
+          "text": "and",
+          "startSec": 2.09,
+          "endSec": 2.28
+        },
+        {
+          "text": "a",
+          "startSec": 2.28,
+          "endSec": 2.36
+        },
+        {
+          "text": "Chancellor.",
+          "startSec": 2.36,
+          "endSec": 3.62
+        },
+        {
+          "text": "Asha's",
+          "startSec": 3.62,
+          "endSec": 4.19
+        },
+        {
+          "text": "President",
+          "startSec": 4.19,
+          "endSec": 5.07
+        },
+        {
+          "text": "first,",
+          "startSec": 5.07,
+          "endSec": 5.71
+        },
+        {
+          "text": "and",
+          "startSec": 5.71,
+          "endSec": 5.81
+        },
+        {
+          "text": "she",
+          "startSec": 5.81,
+          "endSec": 6
+        },
+        {
+          "text": "picks",
+          "startSec": 6,
+          "endSec": 6.31
+        },
+        {
+          "text": "Kiko",
+          "startSec": 6.31,
+          "endSec": 6.76
+        },
+        {
+          "text": "as",
+          "startSec": 6.76,
+          "endSec": 6.89
+        },
+        {
+          "text": "her",
+          "startSec": 6.89,
+          "endSec": 7.1
+        },
+        {
+          "text": "Chancellor.",
+          "startSec": 7.1,
+          "endSec": 8
+        },
+        {
+          "text": "He's",
+          "startSec": 8,
+          "endSec": 8.32
+        },
+        {
+          "text": "got",
+          "startSec": 8.32,
+          "endSec": 8.57
+        },
+        {
+          "text": "a",
+          "startSec": 8.57,
+          "endSec": 8.65
+        },
+        {
+          "text": "very",
+          "startSec": 8.65,
+          "endSec": 8.98
+        },
+        {
+          "text": "trustworthy",
+          "startSec": 8.98,
+          "endSec": 9.89
+        },
+        {
+          "text": "face.",
+          "startSec": 9.89,
+          "endSec": 10.5
+        }
+      ]
+    },
+    {
+      "id": "vote-2",
+      "file": "vote-2.wav",
+      "durationSec": 4.742104,
+      "words": [
+        {
+          "text": "Now",
+          "startSec": 0.05,
+          "endSec": 0.25
+        },
+        {
+          "text": "the",
+          "startSec": 0.25,
+          "endSec": 0.55
+        },
+        {
+          "text": "whole",
+          "startSec": 0.55,
+          "endSec": 0.94
+        },
+        {
+          "text": "table",
+          "startSec": 0.94,
+          "endSec": 1.34
+        },
+        {
+          "text": "votes",
+          "startSec": 1.34,
+          "endSec": 1.93
+        },
+        {
+          "text": "on",
+          "startSec": 1.93,
+          "endSec": 2.32
+        },
+        {
+          "text": "them.",
+          "startSec": 2.03,
+          "endSec": 2.03
+        },
+        {
+          "text": "Ja",
+          "startSec": 2.32,
+          "endSec": 2.67
+        },
+        {
+          "text": "is",
+          "startSec": 2.67,
+          "endSec": 2.9
+        },
+        {
+          "text": "yes,",
+          "startSec": 2.9,
+          "endSec": 3.57
+        },
+        {
+          "text": "Nein",
+          "startSec": 3.57,
+          "endSec": 3.98
+        },
+        {
+          "text": "is",
+          "startSec": 3.98,
+          "endSec": 4.21
+        },
+        {
+          "text": "no.",
+          "startSec": 4.21,
+          "endSec": 4.742104
+        }
+      ]
+    },
+    {
+      "id": "vote-3",
+      "file": "vote-3.wav",
+      "durationSec": 12.957458,
+      "words": [
+        {
+          "text": "If",
+          "startSec": 0.05,
+          "endSec": 0.2
+        },
+        {
+          "text": "more",
+          "startSec": 0.2,
+          "endSec": 0.5
+        },
+        {
+          "text": "than",
+          "startSec": 0.5,
+          "endSec": 0.8
+        },
+        {
+          "text": "half",
+          "startSec": 0.8,
+          "endSec": 1.12
+        },
+        {
+          "text": "say",
+          "startSec": 1.12,
+          "endSec": 1.36
+        },
+        {
+          "text": "Ja,",
+          "startSec": 1.36,
+          "endSec": 2.07
+        },
+        {
+          "text": "they're",
+          "startSec": 2.07,
+          "endSec": 3
+        },
+        {
+          "text": "in.",
+          "startSec": 3,
+          "endSec": 4.28
+        },
+        {
+          "text": "If",
+          "startSec": 4.28,
+          "endSec": 4.46
+        },
+        {
+          "text": "not,",
+          "startSec": 4.46,
+          "endSec": 5.18
+        },
+        {
+          "text": "the",
+          "startSec": 4.580417,
+          "endSec": 4.790417
+        },
+        {
+          "text": "next",
+          "startSec": 5.27,
+          "endSec": 5.65
+        },
+        {
+          "text": "person",
+          "startSec": 5.65,
+          "endSec": 6.1
+        },
+        {
+          "text": "gets",
+          "startSec": 6.1,
+          "endSec": 6.58
+        },
+        {
+          "text": "to",
+          "startSec": 6.58,
+          "endSec": 6.65
+        },
+        {
+          "text": "be",
+          "startSec": 6.65,
+          "endSec": 6.83
+        },
+        {
+          "text": "President.",
+          "startSec": 6.83,
+          "endSec": 7.72
+        },
+        {
+          "text": "And",
+          "startSec": 7.72,
+          "endSec": 8.13
+        },
+        {
+          "text": "if",
+          "startSec": 8.13,
+          "endSec": 8.15
+        },
+        {
+          "text": "three",
+          "startSec": 8.15,
+          "endSec": 8.62
+        },
+        {
+          "text": "votes",
+          "startSec": 8.62,
+          "endSec": 9.01
+        },
+        {
+          "text": "fail",
+          "startSec": 9.01,
+          "endSec": 9.35
+        },
+        {
+          "text": "in",
+          "startSec": 9.35,
+          "endSec": 9.52
+        },
+        {
+          "text": "a",
+          "startSec": 9.52,
+          "endSec": 9.61
+        },
+        {
+          "text": "row,",
+          "startSec": 9.61,
+          "endSec": 10.08
+        },
+        {
+          "text": "the",
+          "startSec": 10.08,
+          "endSec": 10.38
+        },
+        {
+          "text": "top",
+          "startSec": 10.38,
+          "endSec": 10.68
+        },
+        {
+          "text": "policy",
+          "startSec": 10.68,
+          "endSec": 11.27
+        },
+        {
+          "text": "in",
+          "startSec": 11.27,
+          "endSec": 11.47
+        },
+        {
+          "text": "the",
+          "startSec": 11.47,
+          "endSec": 11.77
+        },
+        {
+          "text": "deck",
+          "startSec": 11.77,
+          "endSec": 12.17
+        },
+        {
+          "text": "passes",
+          "startSec": 12.17,
+          "endSec": 12.62
+        },
+        {
+          "text": "by",
+          "startSec": 12.62,
+          "endSec": 12.95
+        },
+        {
+          "text": "itself.",
+          "startSec": 12.95,
+          "endSec": 12.957458
+        }
+      ]
+    },
+    {
+      "id": "policy-1",
+      "file": "policy-1.wav",
+      "durationSec": 6.061,
+      "words": [
+        {
+          "text": "Once",
+          "startSec": 0.05,
+          "endSec": 0.36
+        },
+        {
+          "text": "they're",
+          "startSec": 0.36,
+          "endSec": 0.8
+        },
+        {
+          "text": "elected,",
+          "startSec": 0.8,
+          "endSec": 1.42
+        },
+        {
+          "text": "Asha",
+          "startSec": 1.42,
+          "endSec": 1.82
+        },
+        {
+          "text": "draws",
+          "startSec": 1.82,
+          "endSec": 2.36
+        },
+        {
+          "text": "three",
+          "startSec": 2.36,
+          "endSec": 2.87
+        },
+        {
+          "text": "policies.",
+          "startSec": 2.87,
+          "endSec": 3.8
+        },
+        {
+          "text": "Two",
+          "startSec": 3.8,
+          "endSec": 4.16
+        },
+        {
+          "text": "Fascist,",
+          "startSec": 4.16,
+          "endSec": 5.16
+        },
+        {
+          "text": "one",
+          "startSec": 5.16,
+          "endSec": 5.37
+        },
+        {
+          "text": "Liberal.",
+          "startSec": 5.37,
+          "endSec": 6.04
+        }
+      ]
+    },
+    {
+      "id": "policy-2",
+      "file": "policy-2.wav",
+      "durationSec": 3.689271,
+      "words": [
+        {
+          "text": "She",
+          "startSec": 0,
+          "endSec": 0.11
+        },
+        {
+          "text": "throws",
+          "startSec": 0.11,
+          "endSec": 0.49
+        },
+        {
+          "text": "away",
+          "startSec": 0.49,
+          "endSec": 0.81
+        },
+        {
+          "text": "a",
+          "startSec": 0.81,
+          "endSec": 0.89
+        },
+        {
+          "text": "Fascist",
+          "startSec": 0.89,
+          "endSec": 1.72
+        },
+        {
+          "text": "one,",
+          "startSec": 1.197104,
+          "endSec": 1.407104
+        },
+        {
+          "text": "and",
+          "startSec": 1.83,
+          "endSec": 2.01
+        },
+        {
+          "text": "hands",
+          "startSec": 2.01,
+          "endSec": 2.33
+        },
+        {
+          "text": "the",
+          "startSec": 2.33,
+          "endSec": 2.48
+        },
+        {
+          "text": "other",
+          "startSec": 2.48,
+          "endSec": 2.78
+        },
+        {
+          "text": "two",
+          "startSec": 2.78,
+          "endSec": 2.95
+        },
+        {
+          "text": "to",
+          "startSec": 2.95,
+          "endSec": 3.07
+        },
+        {
+          "text": "Kiko.",
+          "startSec": 3.07,
+          "endSec": 3.52
+        }
+      ]
+    },
+    {
+      "id": "policy-3",
+      "file": "policy-3.wav",
+      "durationSec": 6.753063,
+      "words": [
+        {
+          "text": "Kiko",
+          "startSec": 0.05,
+          "endSec": 0.34
+        },
+        {
+          "text": "has",
+          "startSec": 0.34,
+          "endSec": 0.6
+        },
+        {
+          "text": "to",
+          "startSec": 0.6,
+          "endSec": 0.77
+        },
+        {
+          "text": "pick",
+          "startSec": 0.77,
+          "endSec": 1.11
+        },
+        {
+          "text": "the",
+          "startSec": 1.11,
+          "endSec": 1.41
+        },
+        {
+          "text": "one",
+          "startSec": 1.41,
+          "endSec": 1.63
+        },
+        {
+          "text": "he",
+          "startSec": 1.63,
+          "endSec": 1.8
+        },
+        {
+          "text": "wants",
+          "startSec": 1.8,
+          "endSec": 2.23
+        },
+        {
+          "text": "to",
+          "startSec": 2.23,
+          "endSec": 2.8
+        },
+        {
+          "text": "pass,",
+          "startSec": 2.8,
+          "endSec": 3.08
+        },
+        {
+          "text": "and,",
+          "startSec": 3.08,
+          "endSec": 3.44
+        },
+        {
+          "text": "such",
+          "startSec": 3.44,
+          "endSec": 3.87
+        },
+        {
+          "text": "a",
+          "startSec": 3.87,
+          "endSec": 3.98
+        },
+        {
+          "text": "nice",
+          "startSec": 3.98,
+          "endSec": 4.42
+        },
+        {
+          "text": "guy,",
+          "startSec": 4.42,
+          "endSec": 5.12
+        },
+        {
+          "text": "he",
+          "startSec": 5.12,
+          "endSec": 5.23
+        },
+        {
+          "text": "goes",
+          "startSec": 5.23,
+          "endSec": 5.46
+        },
+        {
+          "text": "for",
+          "startSec": 5.46,
+          "endSec": 5.62
+        },
+        {
+          "text": "the",
+          "startSec": 5.62,
+          "endSec": 5.84
+        },
+        {
+          "text": "Fascist",
+          "startSec": 5.84,
+          "endSec": 6.21
+        },
+        {
+          "text": "one.",
+          "startSec": 6.21,
+          "endSec": 6.6
+        }
+      ]
+    },
+    {
+      "id": "argue-1",
+      "file": "argue-1.wav",
+      "durationSec": 2.137188,
+      "words": [
+        {
+          "text": "Now",
+          "startSec": 0.05,
+          "endSec": 0.17
+        },
+        {
+          "text": "everybody",
+          "startSec": 0.17,
+          "endSec": 0.68
+        },
+        {
+          "text": "wants",
+          "startSec": 0.68,
+          "endSec": 0.96
+        },
+        {
+          "text": "to",
+          "startSec": 0.96,
+          "endSec": 1.07
+        },
+        {
+          "text": "know",
+          "startSec": 1.07,
+          "endSec": 1.29
+        },
+        {
+          "text": "what",
+          "startSec": 1.29,
+          "endSec": 1.52
+        },
+        {
+          "text": "happened.",
+          "startSec": 1.52,
+          "endSec": 2.08
+        }
+      ]
+    },
+    {
+      "id": "argue-2",
+      "file": "argue-2.wav",
+      "durationSec": 9.639875,
+      "words": [
+        {
+          "text": "Kiko",
+          "startSec": 0.12,
+          "endSec": 0.48
+        },
+        {
+          "text": "says,",
+          "startSec": 0.48,
+          "endSec": 1.72
+        },
+        {
+          "text": "sorry",
+          "startSec": 1.72,
+          "endSec": 2.41
+        },
+        {
+          "text": "everyone,",
+          "startSec": 2.41,
+          "endSec": 3.44
+        },
+        {
+          "text": "Asha",
+          "startSec": 3.44,
+          "endSec": 4
+        },
+        {
+          "text": "gave",
+          "startSec": 4,
+          "endSec": 4.67
+        },
+        {
+          "text": "me",
+          "startSec": 4.67,
+          "endSec": 4.84
+        },
+        {
+          "text": "two",
+          "startSec": 4.84,
+          "endSec": 5.25
+        },
+        {
+          "text": "Fascists.",
+          "startSec": 5.25,
+          "endSec": 6.84
+        },
+        {
+          "text": "Asha",
+          "startSec": 6.84,
+          "endSec": 7.31
+        },
+        {
+          "text": "says",
+          "startSec": 7.31,
+          "endSec": 7.87
+        },
+        {
+          "text": "she",
+          "startSec": 7.87,
+          "endSec": 8.14
+        },
+        {
+          "text": "gave",
+          "startSec": 8.14,
+          "endSec": 8.72
+        },
+        {
+          "text": "him",
+          "startSec": 8.72,
+          "endSec": 8.97
+        },
+        {
+          "text": "one",
+          "startSec": 8.97,
+          "endSec": 9.36
+        },
+        {
+          "text": "of",
+          "startSec": 9.36,
+          "endSec": 9.6
+        },
+        {
+          "text": "each.",
+          "startSec": 9.6,
+          "endSec": 9.639875
+        }
+      ]
+    },
+    {
+      "id": "argue-3",
+      "file": "argue-3.wav",
+      "durationSec": 10.287521,
+      "words": [
+        {
+          "text": "One",
+          "startSec": 0.05,
+          "endSec": 0.33
+        },
+        {
+          "text": "of",
+          "startSec": 0.33,
+          "endSec": 0.55
+        },
+        {
+          "text": "them",
+          "startSec": 0.55,
+          "endSec": 0.98
+        },
+        {
+          "text": "is",
+          "startSec": 0.98,
+          "endSec": 1.21
+        },
+        {
+          "text": "lying,",
+          "startSec": 1.21,
+          "endSec": 2.31
+        },
+        {
+          "text": "and",
+          "startSec": 1.616937,
+          "endSec": 1.826937
+        },
+        {
+          "text": "nobody",
+          "startSec": 2.35,
+          "endSec": 3.11
+        },
+        {
+          "text": "else",
+          "startSec": 3.11,
+          "endSec": 3.42
+        },
+        {
+          "text": "saw",
+          "startSec": 3.42,
+          "endSec": 3.78
+        },
+        {
+          "text": "the",
+          "startSec": 3.78,
+          "endSec": 4.21
+        },
+        {
+          "text": "cards.",
+          "startSec": 4.21,
+          "endSec": 5.07
+        },
+        {
+          "text": "Honestly,",
+          "startSec": 5.07,
+          "endSec": 6.72
+        },
+        {
+          "text": "this",
+          "startSec": 6.72,
+          "endSec": 7.76
+        },
+        {
+          "text": "is",
+          "startSec": 6.819999999999999,
+          "endSec": 6.819999999999999
+        },
+        {
+          "text": "the",
+          "startSec": 7.87,
+          "endSec": 8.45
+        },
+        {
+          "text": "whole",
+          "startSec": 8.45,
+          "endSec": 9.44
+        },
+        {
+          "text": "game.",
+          "startSec": 9.44,
+          "endSec": 10.287521
+        }
+      ]
+    },
+    {
+      "id": "argue-4",
+      "file": "argue-4.wav",
+      "durationSec": 3.891938,
+      "words": [
+        {
+          "text": "Then",
+          "startSec": 0.05,
+          "endSec": 0.54
+        },
+        {
+          "text": "the",
+          "startSec": 0.54,
+          "endSec": 0.71
+        },
+        {
+          "text": "next",
+          "startSec": 0.71,
+          "endSec": 1.03
+        },
+        {
+          "text": "person",
+          "startSec": 1.03,
+          "endSec": 1.5
+        },
+        {
+          "text": "becomes",
+          "startSec": 1.5,
+          "endSec": 2.05
+        },
+        {
+          "text": "President,",
+          "startSec": 2.05,
+          "endSec": 2.91
+        },
+        {
+          "text": "and",
+          "startSec": 2.91,
+          "endSec": 3.08
+        },
+        {
+          "text": "you",
+          "startSec": 3.08,
+          "endSec": 3.25
+        },
+        {
+          "text": "go",
+          "startSec": 3.25,
+          "endSec": 3.36
+        },
+        {
+          "text": "again.",
+          "startSec": 3.36,
+          "endSec": 3.84
+        }
+      ]
+    },
+    {
+      "id": "powers-1",
+      "file": "powers-1.wav",
+      "durationSec": 4.677854,
+      "words": [
+        {
+          "text": "As",
+          "startSec": 0.08,
+          "endSec": 0.24
+        },
+        {
+          "text": "more",
+          "startSec": 0.24,
+          "endSec": 0.69
+        },
+        {
+          "text": "Fascist",
+          "startSec": 0.69,
+          "endSec": 1.31
+        },
+        {
+          "text": "policies",
+          "startSec": 1.31,
+          "endSec": 2.07
+        },
+        {
+          "text": "pass,",
+          "startSec": 2.07,
+          "endSec": 2.68
+        },
+        {
+          "text": "the",
+          "startSec": 2.17,
+          "endSec": 2.195458
+        },
+        {
+          "text": "President",
+          "startSec": 2.77,
+          "endSec": 3.25
+        },
+        {
+          "text": "starts",
+          "startSec": 3.25,
+          "endSec": 3.62
+        },
+        {
+          "text": "getting",
+          "startSec": 3.62,
+          "endSec": 4.11
+        },
+        {
+          "text": "powers.",
+          "startSec": 4.11,
+          "endSec": 4.64
+        }
+      ]
+    },
+    {
+      "id": "powers-2",
+      "file": "powers-2.wav",
+      "durationSec": 12.571688,
+      "words": [
+        {
+          "text": "There",
+          "startSec": 0.09,
+          "endSec": 0.45
+        },
+        {
+          "text": "are",
+          "startSec": 0.45,
+          "endSec": 0.6
+        },
+        {
+          "text": "four",
+          "startSec": 0.6,
+          "endSec": 0.88
+        },
+        {
+          "text": "of",
+          "startSec": 0.88,
+          "endSec": 1.05
+        },
+        {
+          "text": "them.",
+          "startSec": 1.05,
+          "endSec": 1.6
+        },
+        {
+          "text": "Check",
+          "startSec": 1.6,
+          "endSec": 2.05
+        },
+        {
+          "text": "which",
+          "startSec": 2.05,
+          "endSec": 2.44
+        },
+        {
+          "text": "side",
+          "startSec": 2.44,
+          "endSec": 2.77
+        },
+        {
+          "text": "someone's",
+          "startSec": 2.77,
+          "endSec": 3.67
+        },
+        {
+          "text": "on,",
+          "startSec": 3.67,
+          "endSec": 3.96
+        },
+        {
+          "text": "peek",
+          "startSec": 3.96,
+          "endSec": 4.24
+        },
+        {
+          "text": "at",
+          "startSec": 4.24,
+          "endSec": 4.38
+        },
+        {
+          "text": "the",
+          "startSec": 4.38,
+          "endSec": 4.59
+        },
+        {
+          "text": "next",
+          "startSec": 4.59,
+          "endSec": 4.87
+        },
+        {
+          "text": "three",
+          "startSec": 4.87,
+          "endSec": 5.22
+        },
+        {
+          "text": "policies,",
+          "startSec": 5.22,
+          "endSec": 6.04
+        },
+        {
+          "text": "choose",
+          "startSec": 6.04,
+          "endSec": 6.48
+        },
+        {
+          "text": "the",
+          "startSec": 6.48,
+          "endSec": 6.7
+        },
+        {
+          "text": "next",
+          "startSec": 6.7,
+          "endSec": 7.01
+        },
+        {
+          "text": "President,",
+          "startSec": 7.01,
+          "endSec": 7.68
+        },
+        {
+          "text": "or",
+          "startSec": 7.68,
+          "endSec": 7.89
+        },
+        {
+          "text": "shoot",
+          "startSec": 7.89,
+          "endSec": 8.42
+        },
+        {
+          "text": "somebody.",
+          "startSec": 8.42,
+          "endSec": 9.6
+        },
+        {
+          "text": "Which",
+          "startSec": 9.6,
+          "endSec": 9.94
+        },
+        {
+          "text": "ones",
+          "startSec": 9.94,
+          "endSec": 10.21
+        },
+        {
+          "text": "you",
+          "startSec": 10.21,
+          "endSec": 10.41
+        },
+        {
+          "text": "get",
+          "startSec": 10.41,
+          "endSec": 10.71
+        },
+        {
+          "text": "depends",
+          "startSec": 10.71,
+          "endSec": 11.04
+        },
+        {
+          "text": "on",
+          "startSec": 11.04,
+          "endSec": 11.16
+        },
+        {
+          "text": "how",
+          "startSec": 11.16,
+          "endSec": 11.42
+        },
+        {
+          "text": "many",
+          "startSec": 11.42,
+          "endSec": 11.77
+        },
+        {
+          "text": "of",
+          "startSec": 11.77,
+          "endSec": 11.94
+        },
+        {
+          "text": "you",
+          "startSec": 11.94,
+          "endSec": 12.2
+        },
+        {
+          "text": "are",
+          "startSec": 12.2,
+          "endSec": 12.57
+        },
+        {
+          "text": "playing.",
+          "startSec": 12.57,
+          "endSec": 12.571688
+        }
+      ]
+    },
+    {
+      "id": "powers-3",
+      "file": "powers-3.wav",
+      "durationSec": 12.421583,
+      "words": [
+        {
+          "text": "After",
+          "startSec": 0.08,
+          "endSec": 0.42
+        },
+        {
+          "text": "the",
+          "startSec": 0.42,
+          "endSec": 0.71
+        },
+        {
+          "text": "second",
+          "startSec": 0.71,
+          "endSec": 1.18
+        },
+        {
+          "text": "Fascist",
+          "startSec": 1.18,
+          "endSec": 1.77
+        },
+        {
+          "text": "policy,",
+          "startSec": 1.77,
+          "endSec": 2.41
+        },
+        {
+          "text": "Meera",
+          "startSec": 2.41,
+          "endSec": 2.69
+        },
+        {
+          "text": "gets",
+          "startSec": 2.69,
+          "endSec": 2.84
+        },
+        {
+          "text": "to",
+          "startSec": 2.84,
+          "endSec": 3
+        },
+        {
+          "text": "check",
+          "startSec": 3,
+          "endSec": 3.21
+        },
+        {
+          "text": "somebody's",
+          "startSec": 3.21,
+          "endSec": 4.88
+        },
+        {
+          "text": "side.",
+          "startSec": 4.88,
+          "endSec": 5.08
+        },
+        {
+          "text": "She",
+          "startSec": 5.08,
+          "endSec": 5.35
+        },
+        {
+          "text": "picks",
+          "startSec": 5.35,
+          "endSec": 5.75
+        },
+        {
+          "text": "Kiko,",
+          "startSec": 5.75,
+          "endSec": 6.33
+        },
+        {
+          "text": "and",
+          "startSec": 5.85,
+          "endSec": 6.008021
+        },
+        {
+          "text": "tells",
+          "startSec": 6.35,
+          "endSec": 6.83
+        },
+        {
+          "text": "everyone",
+          "startSec": 6.83,
+          "endSec": 7.42
+        },
+        {
+          "text": "he's",
+          "startSec": 7.42,
+          "endSec": 7.74
+        },
+        {
+          "text": "a",
+          "startSec": 7.74,
+          "endSec": 7.82
+        },
+        {
+          "text": "Fascist.",
+          "startSec": 7.82,
+          "endSec": 8.72
+        },
+        {
+          "text": "Kiko",
+          "startSec": 8.72,
+          "endSec": 9.14
+        },
+        {
+          "text": "says",
+          "startSec": 9.14,
+          "endSec": 9.66
+        },
+        {
+          "text": "she's",
+          "startSec": 9.66,
+          "endSec": 10.07
+        },
+        {
+          "text": "making",
+          "startSec": 10.07,
+          "endSec": 10.7
+        },
+        {
+          "text": "it",
+          "startSec": 10.7,
+          "endSec": 11.12
+        },
+        {
+          "text": "up.",
+          "startSec": 11.12,
+          "endSec": 11.48
+        },
+        {
+          "text": "Of",
+          "startSec": 11.48,
+          "endSec": 11.614511857142858
+        },
+        {
+          "text": "course",
+          "startSec": 11.614511857142858,
+          "endSec": 12.01804742857143
+        },
+        {
+          "text": "he",
+          "startSec": 12.01804742857143,
+          "endSec": 12.152559285714288
+        },
+        {
+          "text": "does.",
+          "startSec": 12.152559285714288,
+          "endSec": 12.421583
+        }
+      ]
+    },
+    {
+      "id": "powers-4",
+      "file": "powers-4.wav",
+      "durationSec": 4.955271,
+      "words": [
+        {
+          "text": "After",
+          "startSec": 0.05,
+          "endSec": 0.35
+        },
+        {
+          "text": "the",
+          "startSec": 0.35,
+          "endSec": 0.56
+        },
+        {
+          "text": "third,",
+          "startSec": 0.56,
+          "endSec": 1.12
+        },
+        {
+          "text": "Zoya",
+          "startSec": 1.12,
+          "endSec": 1.33
+        },
+        {
+          "text": "gets",
+          "startSec": 1.33,
+          "endSec": 1.64
+        },
+        {
+          "text": "to",
+          "startSec": 1.64,
+          "endSec": 1.77
+        },
+        {
+          "text": "choose",
+          "startSec": 1.77,
+          "endSec": 2.26
+        },
+        {
+          "text": "the",
+          "startSec": 2.26,
+          "endSec": 2.44
+        },
+        {
+          "text": "next",
+          "startSec": 2.44,
+          "endSec": 2.73
+        },
+        {
+          "text": "President,",
+          "startSec": 2.73,
+          "endSec": 3.52
+        },
+        {
+          "text": "and",
+          "startSec": 3.52,
+          "endSec": 3.7
+        },
+        {
+          "text": "she",
+          "startSec": 3.7,
+          "endSec": 3.88
+        },
+        {
+          "text": "goes",
+          "startSec": 3.88,
+          "endSec": 4.14
+        },
+        {
+          "text": "with",
+          "startSec": 4.14,
+          "endSec": 4.38
+        },
+        {
+          "text": "Asha.",
+          "startSec": 4.38,
+          "endSec": 4.84
+        }
+      ]
+    },
+    {
+      "id": "powers-5",
+      "file": "powers-5.wav",
+      "durationSec": 5.797542,
+      "words": [
+        {
+          "text": "And",
+          "startSec": 0.05,
+          "endSec": 0.29
+        },
+        {
+          "text": "from",
+          "startSec": 0.29,
+          "endSec": 0.67
+        },
+        {
+          "text": "now",
+          "startSec": 0.67,
+          "endSec": 0.95
+        },
+        {
+          "text": "on,",
+          "startSec": 0.95,
+          "endSec": 1.4
+        },
+        {
+          "text": "if",
+          "startSec": 1.4,
+          "endSec": 1.63
+        },
+        {
+          "text": "Hitler",
+          "startSec": 1.63,
+          "endSec": 1.98
+        },
+        {
+          "text": "gets",
+          "startSec": 1.98,
+          "endSec": 2.29
+        },
+        {
+          "text": "elected",
+          "startSec": 2.29,
+          "endSec": 2.84
+        },
+        {
+          "text": "Chancellor,",
+          "startSec": 2.84,
+          "endSec": 3.9
+        },
+        {
+          "text": "the",
+          "startSec": 3.9,
+          "endSec": 4.01
+        },
+        {
+          "text": "Fascists",
+          "startSec": 4.01,
+          "endSec": 4.62
+        },
+        {
+          "text": "win",
+          "startSec": 4.62,
+          "endSec": 4.84
+        },
+        {
+          "text": "on",
+          "startSec": 4.84,
+          "endSec": 5.01
+        },
+        {
+          "text": "the",
+          "startSec": 5.01,
+          "endSec": 5.21
+        },
+        {
+          "text": "spot.",
+          "startSec": 5.21,
+          "endSec": 5.78
+        }
+      ]
+    },
+    {
+      "id": "powers-6",
+      "file": "powers-6.wav",
+      "durationSec": 9.073167,
+      "words": [
+        {
+          "text": "After",
+          "startSec": 0.06,
+          "endSec": 0.37
+        },
+        {
+          "text": "the",
+          "startSec": 0.37,
+          "endSec": 0.59
+        },
+        {
+          "text": "fourth,",
+          "startSec": 0.59,
+          "endSec": 1.31
+        },
+        {
+          "text": "the",
+          "startSec": 0.69,
+          "endSec": 0.897292
+        },
+        {
+          "text": "President",
+          "startSec": 1.32,
+          "endSec": 1.91
+        },
+        {
+          "text": "has",
+          "startSec": 1.91,
+          "endSec": 2.1
+        },
+        {
+          "text": "to",
+          "startSec": 2.1,
+          "endSec": 2.24
+        },
+        {
+          "text": "shoot",
+          "startSec": 2.24,
+          "endSec": 2.56
+        },
+        {
+          "text": "somebody.",
+          "startSec": 2.56,
+          "endSec": 3.52
+        },
+        {
+          "text": "Yes,",
+          "startSec": 3.52,
+          "endSec": 4.44
+        },
+        {
+          "text": "really.",
+          "startSec": 4.44,
+          "endSec": 5.52
+        },
+        {
+          "text": "And",
+          "startSec": 5.52,
+          "endSec": 5.66
+        },
+        {
+          "text": "Asha's",
+          "startSec": 5.66,
+          "endSec": 5.92
+        },
+        {
+          "text": "been",
+          "startSec": 5.92,
+          "endSec": 6.12
+        },
+        {
+          "text": "thinking",
+          "startSec": 6.12,
+          "endSec": 6.52
+        },
+        {
+          "text": "about",
+          "startSec": 6.52,
+          "endSec": 6.88
+        },
+        {
+          "text": "how",
+          "startSec": 6.88,
+          "endSec": 7.13
+        },
+        {
+          "text": "reasonable",
+          "startSec": 7.13,
+          "endSec": 7.6
+        },
+        {
+          "text": "Ben's",
+          "startSec": 7.6,
+          "endSec": 8.04
+        },
+        {
+          "text": "been",
+          "startSec": 8.04,
+          "endSec": 8.24
+        },
+        {
+          "text": "all",
+          "startSec": 8.24,
+          "endSec": 8.43
+        },
+        {
+          "text": "night.",
+          "startSec": 8.43,
+          "endSec": 8.96
+        }
+      ]
+    },
+    {
+      "id": "end-1",
+      "file": "end-1.wav",
+      "durationSec": 5.521333,
+      "words": [
+        {
+          "text": "So",
+          "startSec": 0.15,
+          "endSec": 0.26
+        },
+        {
+          "text": "she",
+          "startSec": 0.26,
+          "endSec": 0.66
+        },
+        {
+          "text": "shoots",
+          "startSec": 0.66,
+          "endSec": 1.88
+        },
+        {
+          "text": "Ben.",
+          "startSec": 1.024917,
+          "endSec": 1.234917
+        },
+        {
+          "text": "And",
+          "startSec": 1.97,
+          "endSec": 2.3
+        },
+        {
+          "text": "Ben",
+          "startSec": 2.3,
+          "endSec": 2.89
+        },
+        {
+          "text": "was",
+          "startSec": 2.89,
+          "endSec": 3.06
+        },
+        {
+          "text": "Hitler.",
+          "startSec": 3.06,
+          "endSec": 4.22
+        },
+        {
+          "text": "The",
+          "startSec": 4.22,
+          "endSec": 4.41
+        },
+        {
+          "text": "Liberals",
+          "startSec": 4.41,
+          "endSec": 4.95
+        },
+        {
+          "text": "win!",
+          "startSec": 4.95,
+          "endSec": 5.3
+        }
+      ]
+    },
+    {
+      "id": "end-2",
+      "file": "end-2.wav",
+      "durationSec": 10.184438,
+      "words": [
+        {
+          "text": "And",
+          "startSec": 0.05,
+          "endSec": 0.34
+        },
+        {
+          "text": "now",
+          "startSec": 0.34,
+          "endSec": 0.98
+        },
+        {
+          "text": "the",
+          "startSec": 0.44000000000000006,
+          "endSec": 0.619396
+        },
+        {
+          "text": "app",
+          "startSec": 1.02,
+          "endSec": 1.36
+        },
+        {
+          "text": "shows",
+          "startSec": 1.36,
+          "endSec": 1.92
+        },
+        {
+          "text": "you",
+          "startSec": 1.92,
+          "endSec": 2.33
+        },
+        {
+          "text": "what",
+          "startSec": 2.33,
+          "endSec": 2.66
+        },
+        {
+          "text": "everyone",
+          "startSec": 2.66,
+          "endSec": 3.47
+        },
+        {
+          "text": "was",
+          "startSec": 3.47,
+          "endSec": 3.82
+        },
+        {
+          "text": "really",
+          "startSec": 3.82,
+          "endSec": 4.53
+        },
+        {
+          "text": "holding.",
+          "startSec": 4.53,
+          "endSec": 5.44
+        },
+        {
+          "text": "There",
+          "startSec": 5.44,
+          "endSec": 5.99
+        },
+        {
+          "text": "it",
+          "startSec": 5.99,
+          "endSec": 6.51
+        },
+        {
+          "text": "is.",
+          "startSec": 6.51,
+          "endSec": 6.88
+        },
+        {
+          "text": "Asha",
+          "startSec": 6.88,
+          "endSec": 7.61
+        },
+        {
+          "text": "gave",
+          "startSec": 7.61,
+          "endSec": 8.61
+        },
+        {
+          "text": "him",
+          "startSec": 8.61,
+          "endSec": 8.81
+        },
+        {
+          "text": "one",
+          "startSec": 8.81,
+          "endSec": 9.43
+        },
+        {
+          "text": "of",
+          "startSec": 9.43,
+          "endSec": 9.69
+        },
+        {
+          "text": "each.",
+          "startSec": 9.69,
+          "endSec": 10.184438
+        }
+      ]
+    },
+    {
+      "id": "end-3",
+      "file": "end-3.wav",
+      "durationSec": 2.272375,
+      "words": [
+        {
+          "text": "Kiko,",
+          "startSec": 0.05,
+          "endSec": 1.38
+        },
+        {
+          "text": "we",
+          "startSec": 1.38,
+          "endSec": 1.52
+        },
+        {
+          "text": "need",
+          "startSec": 1.52,
+          "endSec": 1.8
+        },
+        {
+          "text": "to",
+          "startSec": 1.8,
+          "endSec": 1.94
+        },
+        {
+          "text": "talk.",
+          "startSec": 1.94,
+          "endSec": 2.26
+        }
+      ]
+    }
+  ],
+  "totalSec": 190.78
+}

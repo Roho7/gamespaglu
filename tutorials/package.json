@@ -13,6 +13,8 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
+    "@dicebear/core": "^10.7.2",
+    "@dicebear/styles": "^10.6.0",
     "@remotion/bundler": "4.0.547",
     "@remotion/cli": "4.0.547",
     "@remotion/google-fonts": "4.0.547",
@@ -23,6 +25,7 @@
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",
     "remotion": "4.0.547",
+    "socket.io-client": "^4.8.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {

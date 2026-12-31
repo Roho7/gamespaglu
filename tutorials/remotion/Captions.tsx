@@ -35,7 +35,7 @@ export function pagesOf(words: Word[]): Word[][] {
   return pages;
 }
 
-export const Captions = ({ words, at }: { words: Word[]; at: CaptionPlace }) => {
+export const Captions = ({ words, at, tagged }: { words: Word[]; at: CaptionPlace; tagged: boolean }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const palette = usePalette();
@@ -44,6 +44,7 @@ export const Captions = ({ words, at }: { words: Word[]; at: CaptionPlace }) => 
   if (pages.length === 0) return null;
   const pageIndex = Math.max(0, pages.findLastIndex((p) => p[0].startSec <= t));
   const page = pages[pageIndex];
+  if (t < words[0].startSec - 0.2) return null;
   const currentIndex = page.findLastIndex((w) => w.startSec <= t);
   const since = frame - Math.round(page[0].startSec * fps);
   const enter = pageIndex === 0 ? 1 : interpolate(since, [0, FADE_FRAMES], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -53,7 +54,7 @@ export const Captions = ({ words, at }: { words: Word[]; at: CaptionPlace }) => 
         position: "absolute",
         left: 0,
         right: 0,
-        ...(at === "top" ? { top: 92 } : { bottom: 400 }),
+        ...(at === "top" ? { top: tagged ? 216 : 92 } : { bottom: 400 }),
         display: "flex",
         justifyContent: "center",
       }}

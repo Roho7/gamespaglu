@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { gameDir, gameFromArgv, readJson } from "./paths";
 import { AudioManifest, Dialogue } from "./schema";
-import { lineTimes } from "./timing";
+import { lineTimes,titleLeadSec } from "./timing";
 
 const FPS = 30;
 
@@ -29,12 +29,17 @@ function main() {
     const clip = clipOf(line.id);
     const start = placed[i].startFrame / FPS;
     extract(start + 1, line.id);
+    const spoken = start + titleLeadSec(line);
+    for (const slide of line.scene.slides ?? []) {
+      const last = Math.max(slide.word, ...slide.items.map((item) => item.word));
+      extract(spoken + clip.words[last].startSec + 0.8, `${line.id}--slide-${slide.word}`);
+    }
     for (const cue of line.scene.cues ?? []) {
-      extract(start + clip.words[cue.word].startSec + 0.3, `${line.id}--${cue.shot}`);
+      extract(spoken + clip.words[cue.word].startSec + 0.3, `${line.id}--${cue.shot}`);
     }
     for (const zoom of line.scene.zooms ?? []) {
       const from = zoom.word === undefined ? 0 : clip.words[zoom.word].startSec;
-      extract(start + from + 0.8, `${line.id}--zoom-${zoom.focus}`);
+      extract(spoken + from + 0.8, `${line.id}--zoom-${zoom.focus}`);
     }
   }
 }

@@ -377,6 +377,7 @@ export const GUIDES: Guide[] = [
     time: "About thirty to forty-five minutes a game",
     needs: "A phone each, everyone in the same room",
     playRoute: "/secret-hitler/new",
+    video: { youtubeId: "JToV5hqcGLc", title: "How to play Secret Hitler" },
     alsoCalled: ["Secret Hitler online", "Hidden role party game", "Liberals and Fascists game"],
     intro: [
       "It's 1932. Most of the table are Liberals trying to hold a shaky government together. A few are secret Fascists, and one of them is Secret Hitler. The Fascists know each other. The Liberals know nothing, and have to work it out from votes, policies and whoever is lying loudest.",
