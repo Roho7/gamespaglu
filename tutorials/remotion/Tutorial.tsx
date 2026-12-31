@@ -5,7 +5,9 @@ import { Captions } from "./Captions";
 import { Footage } from "./Footage";
 import { GraphicCard } from "./GraphicCard";
 import type { TutorialProps } from "./Root";
+import { ScreenTag } from "./ScreenTag";
 import { SectionLabel } from "./SectionLabel";
+import { TalkScene } from "./TalkScene";
 import { HEIGHT, PaletteContext, WIDTH } from "./theme";
 import { framingAt, type ZoomWindow } from "./zoom";
 
@@ -25,17 +27,26 @@ export const Tutorial = ({ data }: TutorialProps) => {
   return (
     <PaletteContext.Provider value={data.palette}>
       <AbsoluteFill style={{ backgroundColor: data.palette.shadow }}>
-        {data.lines.map((timed) => {
+        {data.lines.map((timed, i) => {
           const { scene, section } = timed.line;
           return (
             <Sequence key={timed.line.id} from={timed.startFrame} durationInFrames={timed.frames}>
               <Zoomed zooms={timed.zooms}>
                 <Footage segments={timed.segments} file={data.footageFile} />
               </Zoomed>
+              <ScreenTag segments={timed.segments} roleColors={data.dialogue.roleColors} />
+              {scene.talk ? (
+                <TalkScene
+                  talk={scene.talk}
+                  words={timed.words}
+                  before={data.lines[i - 1]?.line.scene.talk}
+                  roleColors={data.dialogue.roleColors}
+                />
+              ) : null}
               {scene.graphic ? <GraphicCard graphic={scene.graphic} /> : null}
               {scene.callout ? <Callout text={scene.callout} /> : null}
               <SectionLabel label={data.dialogue.sectionLabels?.[section] ?? section} />
-              <Captions words={timed.words} at={timed.captionAt} />
+              <Captions words={timed.words} at={timed.captionAt} tagged={timed.tagged} />
               {timed.audioFile ? <Audio src={staticFile(`audio/${timed.audioFile}`)} /> : null}
             </Sequence>
           );

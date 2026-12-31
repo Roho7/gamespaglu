@@ -31,6 +31,24 @@ const presidentOf = (table: ShTable) => table.byId(round(table).president);
 
 const playUrl = ({ baseUrl }: Recording) => `${baseUrl}/secret-hitler/new`;
 
+const ROLE_LABEL: Record<ShRole, string> = { liberal: "Liberal", fascist: "Fascist", hitler: "Hitler" };
+
+async function film(rec: Recording, table: ShTable, name: string, options?: { showDealScreen: boolean }) {
+  await table.film(rec.page, playUrl(rec), name, options);
+  const role = roleOf(table, name);
+  rec.screen({ name, role: role && !options?.showDealScreen ? ROLE_LABEL[role] : undefined });
+}
+
+const showsRole = (rec: Recording, table: ShTable, name: string) =>
+  rec.screen({ name, role: ROLE_LABEL[roleOf(table, name)!] });
+
+const castAsScripted = (table: ShTable) =>
+  table.players.every(({ name }) => {
+    const role = roleOf(table, name);
+    if (name === "Ben") return role === "hitler";
+    return role === (name === "Kiko" || name === "Sam" ? "fascist" : "liberal");
+  });
+
 async function phase(table: ShTable, wanted: string) {
   await table.settled(`the ${wanted} phase`, (p) => p.state.phase === wanted);
 }
@@ -78,6 +96,7 @@ async function failVote(table: ShTable, chancellor: string) {
 
 async function lobby(rec: Recording) {
   const { page, mark, dwell, baseUrl } = rec;
+  rec.screen(null);
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.locator('[data-home-slide] a[href*="secret-hitler"]').first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(900);
@@ -85,7 +104,7 @@ async function lobby(rec: Recording) {
   await dwell(5);
 
   const table = await Table.open(GAME, NAMES, 2);
-  await table.film(page, playUrl(rec), "Asha");
+  await film(rec, table, "Asha");
   await mark("lobby");
   await dwell(0.5);
   for (const player of table.players.slice(2)) {
@@ -101,13 +120,9 @@ async function firstGovernment(rec: Recording): Promise<ShTable> {
   const table = await Table.dealUntil(
     GAME,
     NAMES,
-    (t) =>
-      presidentOf(t).name === "Asha" &&
-      roleOf(t, "Ben") === "hitler" &&
-      roleOf(t, "Kiko") === "fascist" &&
-      roleOf(t, "Sam") === "fascist",
+    (t) => presidentOf(t).name === "Asha" && castAsScripted(t),
   );
-  await table.film(page, playUrl(rec), "Asha");
+  await film(rec, table, "Asha");
   await mark("board");
   await dwell(5);
 
@@ -121,7 +136,8 @@ async function firstGovernment(rec: Recording): Promise<ShTable> {
   await curtain(page).waitFor({ state: "detached" });
   await page.waitForTimeout(500);
   await mark("vote");
-  await focus("ballot", button(page, /^Ja/));
+  await focus("ballot-ja", button(page, /^Ja/));
+  await focus("ballot-nein", button(page, /^Nein/));
   await dwell(5);
   await button(page, /^Ja/).click();
   await dwell(0.6);
@@ -154,11 +170,11 @@ async function firstGovernment(rec: Recording): Promise<ShTable> {
   await dwell(1.2);
   await phase(table, "chancellor");
 
-  await table.film(page, playUrl(rec), "Meera");
+  await film(rec, table, "Meera");
   await mark("hush");
   await dwell(3.5);
 
-  await table.film(page, playUrl(rec), "Kiko");
+  await film(rec, table, "Kiko");
   await focus("pair", button(page, "Turn your policies over").first().locator(".."));
   await mark("pair");
   await dwell(0.8);
@@ -171,17 +187,6 @@ async function firstGovernment(rec: Recording): Promise<ShTable> {
   await button(page, /Enact it/).click();
   await dwell(3);
 
-  await table.film(page, playUrl(rec), "Meera");
-  await focus("fascist-one", fascistTrack(page));
-  await mark("lie");
-  await dwell(6);
-  const trail = page.getByRole("heading", { name: "The paper trail" });
-  await trail.scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 900);
-  await page.waitForTimeout(700);
-  await focus("trail", trail.locator("..").locator("li").first());
-  await mark("argue");
-  await dwell(9);
   return table;
 }
 
@@ -189,7 +194,7 @@ async function cards(rec: Recording, table: ShTable) {
   const { page, mark, dwell, focus } = rec;
   for (const name of ["Asha", "Kiko", "Ben"]) {
     const who = name.toLowerCase();
-    await table.film(page, playUrl(rec), name, { showDealScreen: true });
+    await film(rec, table, name, { showDealScreen: true });
     const card = button(page, "Hold to turn your card over");
     await focus(`card-${who}`, card);
     await mark(`deal-${who}`);
@@ -198,6 +203,7 @@ async function cards(rec: Recording, table: ShTable) {
     if (!box) throw new Error("no card on the deal screen");
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
+    showsRole(rec, table, name);
     await mark(`role-${who}`);
     await dwell(2);
     const knows = card.locator(".font-bold");
@@ -209,12 +215,12 @@ async function cards(rec: Recording, table: ShTable) {
 
 async function failedVotesShot(rec: Recording, table: ShTable) {
   const { page, mark, dwell, focus } = rec;
-  await table.film(page, playUrl(rec), "Ben");
+  await film(rec, table, "Ben");
   await focus("just-served", page.getByText(/just served/).nth(1));
   await mark("limits");
   await dwell(7);
 
-  await table.film(page, playUrl(rec), "Meera");
+  await film(rec, table, "Meera");
   await mark("nein");
   await failVote(table, "Zoya");
   await dwell(5.4);
@@ -222,7 +228,7 @@ async function failedVotesShot(rec: Recording, table: ShTable) {
   await failVote(table, "Zoya");
   await curtain(page).waitFor();
   await curtainDown(page);
-  await table.film(page, playUrl(rec), "Zoya");
+  await film(rec, table, "Zoya");
   await focus("tracker", failedVotes(page));
   await mark("tracker");
   await dwell(6);
@@ -236,7 +242,7 @@ async function powers(rec: Recording, table: ShTable) {
 
   await passFascist(table, "Sam");
   await phase(table, "power");
-  await table.film(page, playUrl(rec), "Meera");
+  await film(rec, table, "Meera");
   await mark("investigate");
   await dwell(1.5);
   await button(page, /^Kiko/).first().click();
@@ -250,7 +256,7 @@ async function powers(rec: Recording, table: ShTable) {
 
   await passFascist(table, "Ben");
   await phase(table, "power");
-  await table.film(page, playUrl(rec), "Zoya");
+  await film(rec, table, "Zoya");
   await mark("appoint");
   await dwell(1.2);
   await button(page, /^Asha/).first().click();
@@ -258,7 +264,7 @@ async function powers(rec: Recording, table: ShTable) {
   await button(page, "Appoint Asha").click();
   await dwell(3);
   await curtainDown(page);
-  await table.film(page, playUrl(rec), "Meera");
+  await film(rec, table, "Ben");
   await focus("danger", fascistTrack(page));
   await mark("danger");
   await dwell(7);
@@ -268,7 +274,7 @@ async function shot(rec: Recording, table: ShTable) {
   const { page, mark, dwell, focus } = rec;
   await passFascist(table, "Sam");
   await phase(table, "power");
-  await table.film(page, playUrl(rec), "Asha");
+  await film(rec, table, "Asha");
   await mark("gun");
   await dwell(5);
   await mark("aim");
@@ -317,16 +323,16 @@ function openChancellor(table: ShTable) {
 
 async function hitlerElected(rec: Recording) {
   const { page, mark, dwell } = rec;
-  const table = await Table.dealUntil(GAME, NAMES, (t) => roleOf(t, "Ben") === "hitler" && presidentOf(t).name === "Kiko");
+  const table = await Table.dealUntil(GAME, NAMES, (t) => presidentOf(t).name === "Kiko" && castAsScripted(t));
   for (let passed = 1; passed <= 3; passed++) {
     await passFascist(table, openChancellor(table));
     await useAnyPower(table);
     await phase(table, "nominate");
   }
   await nominate(table, "Ben");
-  await table.film(page, playUrl(rec), "Asha");
+  await film(rec, table, "Ben");
   await button(page, /^Ja/).click();
-  await ballots(table, () => true, ["Asha"]);
+  await ballots(table, () => true, ["Ben"]);
   await curtain(page).waitFor();
   await page.waitForTimeout(150);
   await mark("hitler-elected");
@@ -336,13 +342,13 @@ async function hitlerElected(rec: Recording) {
 
 async function peek(rec: Recording) {
   const { page, mark, dwell, focus } = rec;
-  const table = await Table.dealUntil(GAME, SMALL, () => true);
+  const table = await Table.dealUntil(GAME, SMALL, (t) => presidentOf(t).name === "Meera" && castAsScripted(t));
   for (let passed = 1; passed <= 3; passed++) {
     await passFascist(table, openChancellor(table));
     if (passed < 3) await phase(table, "nominate");
   }
   await phase(table, "power");
-  await table.film(page, playUrl(rec), presidentOf(table).name);
+  await film(rec, table, "Asha");
   const down = button(page, "Turn your policies over").first();
   await focus("peek", down.locator(".."));
   await mark("peek");

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { type Browser, chromium, type Locator, type Page } from "playwright";
 
 import { gameDir } from "../pipeline/paths";
-import type { Box, Markers } from "../pipeline/schema";
+import type { Box, Markers, Screen } from "../pipeline/schema";
 
 const VIEWPORT = { width: 432, height: 768 };
 const SCALE = 2.5;
@@ -28,6 +28,7 @@ export type Recording = {
   mark: (shot: string) => Promise<void>;
   dwell: (sec: number) => Promise<void>;
   focus: (name: string, target: Locator) => Promise<void>;
+  screen: (who: Screen | null) => void;
   baseUrl: string;
 };
 
@@ -93,6 +94,8 @@ export async function record(
   const unshot: string[] = [];
   const ends: Record<string, number> = {};
   const focus: Record<string, Box> = {};
+  const screens: Record<string, Screen> = {};
+  let holder: Screen | null = null;
   let current: string | null = null;
 
   const rec: Recording = {
@@ -127,7 +130,12 @@ export async function record(
         h: unit(Math.min(box.height / VIEWPORT.height, 1 - y)),
       };
     },
+    screen: (who) => {
+      holder = who;
+    },
     mark: async (shot) => {
+      if (holder) screens[shot] = holder;
+      else delete screens[shot];
       current = shot;
       shots[shot] = now();
       unshot.push(shot);
@@ -152,7 +160,7 @@ export async function record(
   relative[0].at = 0;
   encode(dir, framesDir, relative, endAt - t0, join(dir, "footage.mp4"));
 
-  const markers: Markers = { game, file: "footage.mp4", fps: FPS, shots, ends, focus };
+  const markers: Markers = { game, file: "footage.mp4", fps: FPS, shots, ends, focus, screens };
   writeFileSync(join(dir, "markers.json"), `${JSON.stringify(markers, null, 2)}\n`);
   return markers;
 }

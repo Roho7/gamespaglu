@@ -9,6 +9,11 @@
     "primary": "#2B1A14",
     "shadow": "#140C09"
   },
+  "roleColors": {
+    "Liberal": "#4F7BFF",
+    "Fascist": "#FF4D5E",
+    "Hitler": "#FF4D5E"
+  },
   "sectionLabels": {
     "rounds": "twists & powers"
   },
@@ -171,8 +176,13 @@
         ],
         "zooms": [
           {
-            "focus": "ballot",
+            "focus": "ballot-ja",
             "word": 8,
+            "until": 10
+          },
+          {
+            "focus": "ballot-nein",
+            "word": 11,
             "until": 13
           }
         ]
@@ -239,13 +249,42 @@
       "subject": "lie",
       "text": "Then he looks up and says, sorry everyone, Asha gave me two Fascists.",
       "scene": {
-        "shot": "lie",
-        "zooms": [
-          {
-            "focus": "fascist-one",
-            "until": 5
-          }
-        ]
+        "shot": "betray",
+        "talk": {
+          "people": [
+            {
+              "name": "Kiko",
+              "role": "Fascist"
+            },
+            {
+              "name": "Asha",
+              "role": "Liberal"
+            }
+          ],
+          "crowd": [
+            "Ben",
+            "Meera",
+            "Zoya",
+            "Dev",
+            "Sam"
+          ],
+          "says": [
+            {
+              "word": 6,
+              "text": "Sorry, everyone! Asha gave me two Fascists.",
+              "who": "Kiko",
+              "cards": [
+                "Fascist",
+                "Fascist"
+              ]
+            },
+            {
+              "word": 11,
+              "who": "Asha",
+              "text": "Excuse me?!"
+            }
+          ]
+        }
       },
       "estimateSec": 5.4
     },
@@ -255,14 +294,59 @@
       "subject": "lie",
       "text": "Asha knows that's a lie. But nobody else ever sees the binned cards, so it's her word against his. And honestly, that argument is the whole game.",
       "scene": {
-        "shot": "argue",
-        "zooms": [
-          {
-            "focus": "trail",
+        "shot": "betray",
+        "talk": {
+          "people": [
+            {
+              "name": "Kiko",
+              "role": "Fascist"
+            },
+            {
+              "name": "Asha",
+              "role": "Liberal"
+            }
+          ],
+          "crowd": [
+            "Ben",
+            "Meera",
+            "Zoya",
+            "Dev",
+            "Sam"
+          ],
+          "says": [
+            {
+              "word": 0,
+              "text": "Sorry, everyone! Asha gave me two Fascists.",
+              "who": "Kiko",
+              "cards": [
+                "Fascist",
+                "Fascist"
+              ]
+            },
+            {
+              "word": 0,
+              "who": "Asha",
+              "text": "Excuse me?!"
+            },
+            {
+              "word": 2,
+              "who": "Asha",
+              "text": "That's a lie! I gave you one of each.",
+              "cards": [
+                "Fascist",
+                "Liberal"
+              ]
+            }
+          ],
+          "murmur": {
             "word": 5,
-            "until": 18
+            "text": "?"
+          },
+          "stamp": {
+            "word": 21,
+            "text": "Who's lying?"
           }
-        ]
+        }
       },
       "estimateSec": 11.0
     },
@@ -329,9 +413,45 @@
           {
             "focus": "party-card",
             "word": 18,
-            "until": 22
+            "until": 19
           }
-        ]
+        ],
+        "talk": {
+          "word": 20,
+          "people": [
+            {
+              "name": "Meera",
+              "role": "Liberal"
+            },
+            {
+              "name": "Kiko",
+              "role": "Fascist"
+            }
+          ],
+          "crowd": [
+            "Asha",
+            "Ben",
+            "Zoya",
+            "Dev",
+            "Sam"
+          ],
+          "says": [
+            {
+              "word": 21,
+              "who": "Meera",
+              "text": "I saw his card. Kiko's a Fascist!"
+            },
+            {
+              "word": 23,
+              "who": "Kiko",
+              "text": "She's making it up!"
+            }
+          ],
+          "murmur": {
+            "word": 29,
+            "text": "?"
+          }
+        }
       },
       "estimateSec": 13.4
     },
@@ -476,11 +596,37 @@
       "text": "Kiko, we need to talk.",
       "scene": {
         "shot": "again",
-        "zooms": [
-          {
-            "focus": "truth"
-          }
-        ]
+        "talk": {
+          "people": [
+            {
+              "name": "Asha",
+              "role": "Liberal"
+            },
+            {
+              "name": "Kiko",
+              "role": "Fascist"
+            }
+          ],
+          "crowd": [
+            "Ben",
+            "Meera",
+            "Zoya",
+            "Dev",
+            "Sam"
+          ],
+          "says": [
+            {
+              "word": 0,
+              "who": "Asha",
+              "text": "Kiko, we need to talk."
+            },
+            {
+              "word": 3,
+              "who": "Kiko",
+              "text": "Uh oh."
+            }
+          ]
+        }
       },
       "estimateSec": 2.2
     }

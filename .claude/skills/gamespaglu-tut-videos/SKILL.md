@@ -26,8 +26,9 @@ The pipeline's mechanics (stages, schemas, capture, Higgsfield voice, whisper ti
 
 ## Screen
 
-- **Real UI only.** Every frame is footage captured from the running app. Explanations sit on top as overlays.
+- **Real UI for play, a talk scene for talk.** When the line is about the app, the frame is footage captured from it. When players speak to each other (a lie, an accusation, an argument), the app gives way to `scene.talk`: their faces, speech bubbles and what they claim. Explanations sit on top as overlays.
 - **Zoom to focus.** When a line is about one part of the screen (the dial, a score, a button), ease in to that part and ease back out. Smooth eased motion, never a hard cut in scale.
+- **Tag whose phone it is.** In a game with a phone each, every player's screen carries their name and role ("Asha / Liberal"). Film the phone of the player the line is about.
 - **Graphics explain rules** that footage can't show on its own (scoring bands, win conditions): an animated overlay card over the dimmed footage, in the game's palette.
 - **Captions** animate the spoken words, highlighting each as it's said. Small, one line, on a translucent plate, placed clear of the part of the screen the line is about.
 

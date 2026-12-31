@@ -13,6 +13,8 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
+    "@dicebear/core": "^10.7.2",
+    "@dicebear/styles": "^10.6.0",
     "@remotion/bundler": "4.0.547",
     "@remotion/cli": "4.0.547",
     "@remotion/google-fonts": "4.0.547",

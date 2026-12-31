@@ -35,7 +35,7 @@ export function pagesOf(words: Word[]): Word[][] {
   return pages;
 }
 
-export const Captions = ({ words, at }: { words: Word[]; at: CaptionPlace }) => {
+export const Captions = ({ words, at, tagged }: { words: Word[]; at: CaptionPlace; tagged: boolean }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const palette = usePalette();
@@ -53,7 +53,7 @@ export const Captions = ({ words, at }: { words: Word[]; at: CaptionPlace }) => 
         position: "absolute",
         left: 0,
         right: 0,
-        ...(at === "top" ? { top: 92 } : { bottom: 400 }),
+        ...(at === "top" ? { top: tagged ? 216 : 92 } : { bottom: 400 }),
         display: "flex",
         justifyContent: "center",
       }}

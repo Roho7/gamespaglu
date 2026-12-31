@@ -2,7 +2,7 @@ import { Easing, interpolate } from "remotion";
 
 import type { Box } from "../pipeline/schema";
 
-export type ZoomWindow = { box: Box; scale: number; inFrame: number; outFrame: number };
+export type ZoomWindow = { box: Box; scale: number; inFrame: number; outFrame: number; pansFromLast: boolean };
 
 export type Framing = { scale: number; x: number; y: number };
 
@@ -33,18 +33,33 @@ export function frame(box: Box, scale: number, amount: number): Framing {
   return { scale: s, x: place(box.x, box.w), y: place(box.y, box.h) };
 }
 
-/** The eased framing at `at`, easing in at a window's start and back out at its end. */
+/** Whether two zooms are close enough to slide from one to the next without zooming out between them. */
+export const canPan = (last: { outFrame: number }, next: { inFrame: number }) => next.inFrame - last.outFrame <= EASE_FRAMES;
+
+const EASED = { easing: Easing.inOut(Easing.cubic), extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+
+const blend = (a: Framing, b: Framing, t: number): Framing => ({
+  scale: a.scale + (b.scale - a.scale) * t,
+  x: a.x + (b.x - a.x) * t,
+  y: a.y + (b.y - a.y) * t,
+});
+
+/** The eased framing at `at`: easing in at a window's start and back out at its end, or sliding between two that pan. */
 export function framingAt(windows: ZoomWindow[], at: number): Framing {
-  const win = windows.find((w) => at >= w.inFrame && at <= w.outFrame);
-  if (!win || win.outFrame - win.inFrame < 4) return IDENTITY;
+  const index = windows.findLastIndex((w) => at >= w.inFrame);
+  if (index < 0) return IDENTITY;
+  const win = windows[index];
+  const last = windows[index - 1];
+  const staysIn = windows[index + 1]?.pansFromLast ?? false;
+  if (!staysIn && (at > win.outFrame || win.outFrame - win.inFrame < 4)) return IDENTITY;
+  if (win.pansFromLast && at < win.inFrame + EASE_FRAMES) {
+    const t = interpolate(at, [win.inFrame, win.inFrame + EASE_FRAMES], [0, 1], EASED);
+    return blend(frame(last.box, last.scale, 1), frame(win.box, win.scale, 1), t);
+  }
   const ease = Math.min(EASE_FRAMES, (win.outFrame - win.inFrame - 1) / 2);
-  const amount = interpolate(
-    at,
-    [win.inFrame, win.inFrame + ease, win.outFrame - ease, win.outFrame],
-    [0, 1, 1, 0],
-    { easing: Easing.inOut(Easing.cubic), extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-  );
-  return frame(win.box, win.scale, amount);
+  const zoomedIn = win.pansFromLast ? 1 : interpolate(at, [win.inFrame, win.inFrame + ease], [0, 1], EASED);
+  const zoomedOut = staysIn ? 1 : interpolate(at, [win.outFrame - ease, win.outFrame], [1, 0], EASED);
+  return frame(win.box, win.scale, Math.min(zoomedIn, zoomedOut));
 }
 
 /** Where the box sits on screen at full zoom, as top and bottom fractions of the frame. */
